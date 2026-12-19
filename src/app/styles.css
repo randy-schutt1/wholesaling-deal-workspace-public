@@ -1,0 +1,984 @@
+/* Design tokens + component styles — high-trust operations command center (spec §13). */
+
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef1f4;
+  --border: #d7dde3;
+  --border-strong: #b8c2cc;
+  --text: #1a2430;
+  --text-2: #51606f;
+  --text-3: #7b8794;
+  --accent: #16588e;
+  --accent-hover: #124a78;
+  --accent-soft: #e3edf6;
+  --danger: #b3261e;
+  --danger-soft: #fbebea;
+  --warn: #8a6100;
+  --warn-soft: #fdf3d8;
+  --ok: #1d6f42;
+  --ok-soft: #e3f2e9;
+  --info: #1b5fa8;
+  --info-soft: #e4eefb;
+  --unknown: #5b6570;
+  --unknown-soft: #eceff2;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow: 0 1px 3px rgba(20, 33, 46, 0.1), 0 4px 14px rgba(20, 33, 46, 0.06);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --nav-w: 112px;
+  --drawer-w: 380px;
+
+  /* Command-centre accent. The workspace's primary action colour stays navy (--accent);
+     amber is the *attention* colour — the brand mark, the active nav item's rail, and the
+     one CTA per screen that starts work. Using it sparingly is what keeps it meaningful. */
+  --amber: #f0a020;
+  --amber-strong: #d98505;
+  --amber-ink: #7a4c05;
+  --amber-soft: #fdf1dd;
+
+  /* Sidebar */
+  --nav-bg: #0e1f38;
+  --nav-bg-2: #16304f;
+  --nav-fg: #a8bad0;
+  --nav-fg-active: #ffffff;
+
+  /* Dashboard surface palette — softer borders and a lighter page than the record screens,
+     which are dense data grids and need more contrast between cells. */
+  --dash-bg: #f5f7fa;
+  --dash-border: #e4e9ef;
+  --dash-shadow: 0 1px 2px rgba(16, 30, 48, 0.05), 0 1px 3px rgba(16, 30, 48, 0.04);
+
+  --tone-blue: #2563eb;
+  --tone-blue-soft: #e8effd;
+  --tone-amber: #d98505;
+  --tone-amber-soft: #fdf1dd;
+  --tone-green: #16794a;
+  --tone-green-soft: #e3f4ea;
+  --tone-purple: #6d43c8;
+  --tone-purple-soft: #efe9fb;
+  --tone-slate: #5a6b7d;
+  --tone-slate-soft: #eef1f5;
+  --tone-red: #c0392f;
+  --tone-red-soft: #fdeceb;
+}
+
+/* Visually hidden but announced. Used where a badge's number needs spoken context. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--bg);
+}
+#root { min-height: 100vh; }
+
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+a { color: var(--accent); }
+
+button { font-family: inherit; font-size: 13px; cursor: pointer; }
+input, select, textarea {
+  font-family: inherit; font-size: 13px; color: var(--text);
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  padding: 7px 9px; background: var(--surface); width: 100%;
+}
+textarea { resize: vertical; min-height: 64px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible,
+[tabindex]:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+label { display: block; font-weight: 600; font-size: 12px; color: var(--text-2); margin-bottom: 3px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; justify-content: center;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); padding: 8px 14px; min-height: 36px;
+  font-weight: 600; text-decoration: none;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.small { padding: 4px 10px; min-height: 28px; font-weight: 500; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- outbound listing / source links ---------- */
+.source-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+.source-link:hover { color: var(--accent-hover); }
+a.btn.listing-open { background: var(--accent); border-color: var(--accent); color: #fff; }
+a.btn.listing-open:hover { background: var(--accent-hover); }
+.listing-primary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+/* A full portal URL is long — let it wrap and shrink instead of widening the card. */
+.listing-url { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.link-list { margin: 6px 0 0; padding-left: 18px; }
+.link-list li { margin-bottom: 4px; }
+
+/* ---------- shell ---------- */
+/* Slim icon-over-label rail. It stays fixed while the main column scrolls, so the
+   navigation is reachable from anywhere on a long dashboard. */
+.shell { display: grid; grid-template-columns: var(--nav-w) 1fr; min-height: 100vh; }
+.nav {
+  background: var(--nav-bg); color: var(--nav-fg); padding: 14px 8px 10px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 3px;
+}
+.nav .brand {
+  color: #fff; padding: 2px 4px 16px; display: flex; flex-direction: column;
+  align-items: center; gap: 2px; text-align: center; position: relative;
+}
+.brand-mark {
+  font-size: 26px; font-weight: 800; line-height: 1; color: var(--amber);
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: #8ea3bd;
+  text-transform: uppercase;
+}
+.brand-text {
+  min-width: 0; overflow-wrap: anywhere; font-size: 10px; font-weight: 500;
+  color: #7f95b1; line-height: 1.3; margin-top: 4px;
+}
+.nav-toggle {
+  position: absolute; top: -4px; right: -2px; width: 20px; height: 20px;
+  border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06); color: #8ea3bd; font-size: 11px;
+  font-weight: 700; line-height: 1; padding: 0;
+}
+.nav-toggle:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+.nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; color: var(--nav-fg); text-decoration: none; padding: 10px 4px;
+  border-radius: 9px; font-weight: 600; min-height: 58px; position: relative;
+}
+.nav-icon { flex: 0 0 auto; display: flex; line-height: 0; }
+.nav-label { font-size: 10.5px; letter-spacing: 0.01em; text-align: center; }
+.nav a:hover { background: rgba(255, 255, 255, 0.07); color: #dce6f2; }
+.nav a.active { background: var(--nav-bg-2); color: var(--nav-fg-active); }
+/* Amber rail on the active item: the brand colour marks "you are here" without repainting
+   the whole tile, which at this size would swamp the rail. */
+.nav a.active::before {
+  content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--amber);
+}
+
+.nav-foot { margin-top: auto; padding-top: 10px; }
+.nav-user {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%;
+  padding: 9px 4px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--nav-fg); font: inherit; font-size: 11px; font-weight: 600;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.nav-user:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.nav-avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: var(--nav-bg-2);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.nav-user-name { display: flex; align-items: center; gap: 2px; max-width: 100%; }
+.nav-user-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-user-panel {
+  background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px;
+  margin-bottom: 6px; font-size: 10px; line-height: 1.4; color: #8ea3bd;
+}
+.nav-user-panel strong { display: block; color: #dce6f2; font-size: 11px; margin-bottom: 2px; }
+
+/* Collapsed: pure icon rail. Labels are hidden visually but every link keeps its title
+   attribute, so the target stays identifiable by pointer and by assistive tech. */
+.shell.nav-collapsed { grid-template-columns: 56px 1fr; }
+.shell.nav-collapsed .nav { padding: 14px 6px 10px; }
+.shell.nav-collapsed .brand { padding: 0 0 12px; }
+.shell.nav-collapsed .brand-sub,
+.shell.nav-collapsed .brand-text,
+.shell.nav-collapsed .nav-label,
+.shell.nav-collapsed .nav-user-name,
+.shell.nav-collapsed .nav-user-panel { display: none; }
+.shell.nav-collapsed .nav a { padding: 9px 0; min-height: 40px; }
+.shell.nav-collapsed .nav-toggle { position: static; margin-top: 6px; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+/*
+ * One row, always. The bar used to wrap at anything under ~1100px, which doubled its height
+ * on exactly the screens with the least room to give. Nothing wraps now — the search field is
+ * the only flexible element, so it absorbs every width change and the controls keep their
+ * position. Height is pinned so the sticky script drawer has a stable offset to sit under.
+ */
+.topbar {
+  display: flex; gap: 10px; align-items: center; padding: 7px 18px; min-height: 48px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 30; flex-wrap: nowrap;
+}
+.topbar .search { flex: 1 1 auto; min-width: 0; max-width: 560px; }
+.topbar .search input { width: 100%; }
+.topbar-add { flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
+
+/* A square icon button, so the two trailing controls read as one compact cluster. */
+.icon-btn {
+  position: relative; flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; font-size: 15px; line-height: 1;
+}
+
+/*
+ * Backup status, shown on the icon itself rather than as a permanent banner. The dot is a
+ * redundant cue — the button's accessible name always states the actual age in words — so
+ * nothing depends on colour alone.
+ */
+.backup-dot {
+  position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid var(--surface);
+}
+.backup-due .backup-dot { background: var(--warn); }
+.backup-overdue .backup-dot,
+.backup-never .backup-dot { background: var(--danger); }
+
+.backup-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin: 10px 18px 0; border-radius: 6px;
+}
+.backup-banner-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+.nav-user-switch { display: block; margin-top: 8px; font-size: 10px; color: inherit; }
+.nav-user-switch select { width: 100%; margin-top: 3px; font-size: 11px; padding: 3px 6px; }
+.workspace-button {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 5px 12px;
+  border: 2px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft);
+  color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; text-align: left;
+}
+.workspace-button:hover { background: #dbeaf7; }
+.workspace-button small { display: block; font-size: 9px; letter-spacing: .08em; color: var(--text-3); }
+.workspace-button-icon { font-size: 20px; line-height: 1; }
+.workspace-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.workspace-option {
+  border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+}
+.workspace-option.current { border-color: var(--ok); background: var(--ok-soft); }
+.workspace-option p { margin: 8px 0 0; }
+.research-enrichment-card {
+  margin-top: 12px; border: 1px solid var(--accent); border-radius: var(--radius-lg);
+  background: var(--accent-soft); padding: 12px 14px; display: flex;
+  align-items: center; justify-content: space-between; gap: 14px;
+}
+.research-enrichment-card p { margin: 4px 0 0; }
+.content { padding: 18px; max-width: 1400px; width: 100%; }
+
+.hamburger { display: none; }
+
+/* ---------- cards / layout ---------- */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 14px;
+}
+.card.tight { padding: 10px 12px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 14px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row.between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.muted { color: var(--text-3); }
+.small { font-size: 12px; }
+.mono { font-family: var(--mono); }
+.spacer { flex: 1; }
+
+/* ---------- badges / status ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; padding: 2px 8px; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.badge.verified { background: var(--ok-soft); color: var(--ok); border-color: #bfe0cd; }
+.badge.reported { background: var(--info-soft); color: var(--info); border-color: #c4d9f2; }
+.badge.estimated { background: var(--warn-soft); color: var(--warn); border-color: #ecd9a0; }
+.badge.unknown { background: var(--unknown-soft); color: var(--unknown); border-color: #d4dae0; }
+.badge.stage { background: var(--accent-soft); color: var(--accent); border-color: #c2d5e8; }
+.badge.dead { background: var(--danger-soft); color: var(--danger); border-color: #eec7c5; }
+.badge.neutral { background: var(--surface-2); color: var(--text-2); border-color: var(--border); }
+.badge.priority-URGENT { background: var(--danger-soft); color: var(--danger); }
+.badge.priority-HIGH { background: var(--warn-soft); color: var(--warn); }
+
+/* Deep-link filter chip: shown when the Pipeline board is narrowed to one stage group
+   via ?stage=, so the operator can see why columns are missing and clear it in one click. */
+.stage-filter-chip {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 10px; padding: 8px 12px; border-radius: 8px;
+  background: var(--info-soft); border: 1px solid #c4d9f2; font-size: 13px;
+}
+
+.notice {
+  border: 1px solid; border-radius: var(--radius); padding: 9px 12px; margin-bottom: 10px;
+  font-size: 13px;
+}
+.notice.warn { background: var(--warn-soft); border-color: #ecd9a0; color: #5c4100; }
+.notice.error { background: var(--danger-soft); border-color: #eec7c5; color: var(--danger); }
+.notice.info { background: var(--info-soft); border-color: #c4d9f2; color: #144a80; }
+.notice.ok { background: var(--ok-soft); border-color: #bfe0cd; color: var(--ok); }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; }
+table.data { border-collapse: collapse; width: 100%; background: var(--surface); }
+table.data th, table.data td {
+  text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+  font-size: 13px; vertical-align: top;
+}
+table.data th {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2);
+  background: var(--surface-2); position: sticky; top: 0;
+}
+table.data tr.clickable { cursor: pointer; }
+table.data tr.clickable:hover { background: var(--accent-soft); }
+td.num, th.num { text-align: right; }
+
+/* ---------- matrix ---------- */
+table.matrix { border-collapse: collapse; }
+table.matrix th, table.matrix td { border: 1px solid var(--border); padding: 0; }
+table.matrix th { background: var(--surface-2); padding: 8px 10px; font-size: 12px; }
+table.matrix td button.cell {
+  display: block; width: 100%; min-width: 92px; border: 0; background: var(--surface);
+  padding: 10px; text-align: right; font-family: var(--mono); font-size: 13px;
+}
+table.matrix td button.cell:hover { background: var(--accent-soft); }
+table.matrix td button.cell.selected { background: var(--accent); color: #fff; font-weight: 700; }
+table.matrix td button.cell.hl { background: var(--accent-soft); }
+table.matrix td button.cell.negative { color: var(--danger); }
+table.matrix td button.cell.selected.negative { color: #ffd9d6; }
+
+/* ---------- tabs ---------- */
+.tabs { display: flex; gap: 2px; border-bottom: 2px solid var(--border); overflow-x: auto; margin-bottom: 14px; }
+.tabs button {
+  border: 0; background: none; padding: 9px 13px; font-weight: 600; color: var(--text-2);
+  border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; min-height: 38px;
+}
+.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs button:hover { color: var(--text); }
+
+/* ---------- modal ---------- */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(16, 25, 34, 0.5); z-index: 100;
+  display: flex; align-items: flex-start; justify-content: center; padding: 4vh 16px;
+}
+.modal {
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto; padding: 18px;
+}
+.modal.wide { max-width: 940px; }
+.modal h2 { margin-bottom: 12px; }
+
+/* ---------- workspace / drawer ---------- */
+/* Flex, not grid: the drawer contributes three siblings (backdrop, resize handle, aside).
+   A fixed 2-column grid wrapped the aside onto a second row, stacking it *below* the
+   record instead of beside it. */
+.workspace { display: flex; align-items: stretch; gap: 0; }
+/* An inline-size container, so the deal grid can lay itself out against the width it has
+   rather than the width of the window. Those differ by the whole script drawer — 380px of
+   it — which is why a viewport media query put the economics below the evidence on a screen
+   that had ample room for them side by side. */
+.workspace-record { flex: 1 1 auto; min-width: 0; container-type: inline-size; container-name: record; }
+.drawer {
+  width: var(--drawer-w); flex: 0 0 auto; border-left: 1px solid var(--border);
+  background: var(--surface); align-self: flex-start;
+  position: sticky; top: var(--topbar-h, 57px); height: calc(100vh - var(--topbar-h, 57px));
+  overflow-y: auto; padding: 12px;
+}
+
+/* Resize handle: wide, obvious hit target with a visible grip so it reads as draggable
+   from either side (drag left = wider drawer, drag right = narrower). */
+.drawer-resize {
+  cursor: col-resize; width: 8px; flex: 0 0 auto; background: var(--border); align-self: flex-start;
+  position: sticky; top: var(--topbar-h, 57px); height: calc(100vh - var(--topbar-h, 57px));
+  display: flex; align-items: center; justify-content: center;
+}
+.drawer-resize:hover, .drawer-resize:focus-visible { background: var(--accent); }
+.drawer-resize::after {
+  content: ''; width: 3px; height: 32px; border-radius: 3px; background: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+.drawer-resize:hover::after, .drawer-resize:focus-visible::after { background: #fff; }
+
+/* Collapsed state: a persistent rail — the drawer never fully disappears, it shrinks to
+   a click/tap target so the operator always sees it "on the side" and can expand it
+   from either edge. */
+.drawer-rail {
+  width: 44px; flex: 0 0 auto; min-height: 240px; height: calc(100vh - var(--topbar-h, 57px));
+  position: sticky; top: var(--topbar-h, 57px); align-self: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-right: none;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 10px; padding: 16px 0; cursor: pointer; color: var(--accent); font: inherit; font-weight: 700;
+}
+.drawer-rail:hover { background: var(--accent-soft); }
+.drawer-rail-label { writing-mode: vertical-rl; text-orientation: mixed; font-size: 12px; letter-spacing: 0.04em; }
+.drawer-rail-chevron { font-size: 15px; line-height: 1; }
+
+.drawer-backdrop { display: none; }
+.script-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; margin-bottom: 8px; background: var(--surface); }
+.script-item .prompt { font-weight: 600; margin-bottom: 6px; }
+/* A line to read out loud. Upright, not italic — this is read at speed while someone is
+   talking, and italic body text is the slowest setting on the page. */
+.script-line { font-style: normal; line-height: 1.45; }
+.script-item .agent-confirm {
+  display: flex; align-items: center; gap: 2px; margin: 0 0 6px; cursor: pointer;
+}
+.script-item .agent-confirm input[type='checkbox'] { accent-color: var(--accent); }
+/* What an answer just did somewhere else on the page — the Upgrade Needs tick it moved. */
+.upgrade-echo { margin-top: 5px; color: var(--accent); font-weight: 600; }
+
+/* ---------- wording editor ---------- */
+/* The script as a list of sentences with a box on each. No type pickers, no branch rules —
+   the structure builder still owns those, and mixing them is what made a one-line fix feel
+   like a development task. */
+.wording-section-title {
+  font-weight: 800; font-size: 13px; letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--text-2); border: 1px solid transparent; background: transparent;
+  padding: 2px 6px; margin-bottom: 6px;
+}
+.wording-section-title:hover { border-color: var(--border); background: var(--surface-2); }
+.wording-section-title:focus { border-color: var(--accent); background: var(--surface); }
+.wording-row { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; font-weight: 400; }
+.wording-kind {
+  flex: 0 0 58px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--text-3); padding-top: 9px; text-align: right;
+}
+.wording-input { flex: 1 1 auto; min-height: 38px; line-height: 1.45; resize: vertical; }
+.wording-actions { margin-top: 12px; gap: 10px; flex-wrap: wrap; }
+/* A button now rather than a link to another page — the editor opens over the drawer — but
+   it stays the same quiet piece of text it was. */
+.drawer-edit-wording { display: inline-block; margin: 2px 0 8px; color: var(--accent); text-align: left; }
+.script-section-title {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;
+  color: var(--text-2); margin: 14px 0 6px;
+}
+
+/* ---------- kanban ---------- */
+.kanban { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start; }
+.kanban .col { min-width: 230px; background: var(--surface-2); border-radius: var(--radius-lg); padding: 8px; }
+.kanban .col h3 { font-size: 12px; text-transform: uppercase; color: var(--text-2); padding: 2px 4px; }
+.kanban .kcard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 10px; margin-bottom: 6px; cursor: pointer;
+}
+.kanban .kcard:hover { border-color: var(--accent); }
+
+.empty {
+  text-align: center; color: var(--text-3); padding: 36px 16px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); background: var(--surface);
+}
+
+.field-with-badge { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.kv { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--text-2); font-weight: 600; }
+.kv dd { margin: 0; }
+
+.timeline-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.timeline-item .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+
+pre.emailbody {
+  white-space: pre-wrap; font-family: var(--font); font-size: 13px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin: 0;
+}
+.missing-var { background: var(--danger-soft); color: var(--danger); font-weight: 700; border-radius: 3px; padding: 0 3px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1024px) {
+  .grid4 { grid-template-columns: repeat(2, 1fr); }
+  .grid3 { grid-template-columns: repeat(2, 1fr); }
+  /* At tablet widths the drawer floats as an overlay rather than sharing the grid row,
+     but it is capped short of full width and paired with a dismissible backdrop so it
+     never fully blocks the Save/Complete Call controls in the content behind it. */
+  .drawer {
+    position: fixed; right: 0; top: 0; height: 100vh; z-index: 60; box-shadow: var(--shadow);
+    max-width: min(var(--drawer-w), 88vw);
+  }
+  .drawer-resize { position: fixed; right: min(var(--drawer-w), 88vw); top: 0; height: 100vh; z-index: 61; }
+  .drawer-rail {
+    position: fixed; right: 0; top: auto; bottom: 20px; height: auto; min-height: 0;
+    flex-direction: row; padding: 10px 12px; border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    box-shadow: var(--shadow); z-index: 40;
+  }
+  .drawer-rail-label { writing-mode: horizontal-tb; }
+  .drawer-backdrop {
+    display: block; position: fixed; inset: 0; background: rgba(15, 23, 32, 0.45); z-index: 55;
+  }
+}
+@media (max-width: 768px) {
+  .shell { grid-template-columns: 1fr; }
+  .nav {
+    position: fixed; z-index: 80; width: 88px; transform: translateX(-100%);
+    transition: transform 0.15s ease;
+  }
+  .nav.open { transform: translateX(0); }
+  .hamburger { display: inline-flex; }
+  .grid2 { grid-template-columns: 1fr; }
+  .workspace-options { grid-template-columns: 1fr; }
+  .workspace-button { flex: 1 1 auto; }
+}
+@media (max-width: 480px) {
+  .content { padding: 10px; }
+  .grid3, .grid4 { grid-template-columns: 1fr; }
+  .drawer { width: 100vw !important; max-width: 100vw !important; }
+  /* Full-bleed drawer on phone-width screens leaves no room to drag a resize handle. */
+  .drawer-resize { display: none; }
+  .drawer-rail { right: 8px; bottom: 12px; }
+  .topbar { padding: 6px 10px; gap: 8px; }
+  /* Below this width the button keeps its "+" and drops the word, rather than the row
+     wrapping onto a second line. */
+  .topbar-add-label { display: none; }
+  .topbar .search { max-width: none; }
+  .modal { padding: 12px; }
+}
+
+/* ---------- property photos ---------- */
+.photo-dropzone {
+  border: 2px dashed var(--border-strong); border-radius: var(--radius);
+  padding: 14px; text-align: center; color: var(--text-2); margin: 10px 0;
+  font-size: 13px;
+}
+.photo-dropzone.over { border-color: var(--accent); background: var(--surface-2); color: var(--text); }
+
+.photo-grid {
+  display: grid; gap: 12px; margin-top: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+.photo-card { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.photo-thumb {
+  display: block; width: 100%; padding: 0; border: 0; background: var(--surface-2);
+  cursor: pointer; position: relative; aspect-ratio: 4 / 3;
+}
+.photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.photo-cover-flag {
+  position: absolute; left: 6px; top: 6px; background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+}
+.photo-card figcaption { padding: 8px; }
+.photo-caption { overflow-wrap: anywhere; margin-bottom: 6px; }
+.photo-actions { flex-wrap: wrap; gap: 4px; }
+.photo-preview { width: 100%; max-height: 240px; object-fit: contain; background: var(--surface-2); border-radius: var(--radius); }
+
+/* Cover thumbnail beside the workspace heading and in property list rows. */
+.row-property { display: flex; align-items: center; gap: 8px; }
+.row-thumb {
+  width: 44px; height: 34px; flex: 0 0 auto; object-fit: cover;
+  border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2);
+}
+.row-thumb.empty {
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; opacity: 0.35;
+}
+
+/* Full-screen slideshow. Fixed so it covers the drawer and topbar too. */
+.slideshow {
+  position: fixed; inset: 0; z-index: 100; background: rgba(10, 15, 20, 0.94);
+  display: flex; flex-direction: column; color: #f2f5f8;
+}
+.slideshow-bar {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.15); flex-wrap: wrap;
+}
+.slideshow-stage {
+  flex: 1 1 auto; min-height: 0; display: flex; align-items: center;
+  justify-content: center; position: relative; padding: 10px;
+}
+.slideshow-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.slideshow-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.45); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%; width: 48px; height: 48px; font-size: 30px; line-height: 1;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.slideshow-nav:hover { background: rgba(0, 0, 0, 0.7); }
+.slideshow-nav.prev { left: 12px; }
+.slideshow-nav.next { right: 12px; }
+.slideshow-caption { padding: 10px 14px; border-top: 1px solid rgba(255, 255, 255, 0.15); }
+.slideshow-caption .muted { color: #aebac6; }
+
+@media (max-width: 480px) {
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .slideshow-nav { width: 40px; height: 40px; font-size: 24px; }
+  .row-thumb { width: 36px; height: 28px; }
+}
+
+/* ---------- pipeline phase colours ---------- */
+/* Each sale-cycle phase gets a hue; the column is tinted and topped with a solid bar so
+   the board reads as a progression. Colour is never the only signal — every column keeps
+   its text label, and the legend names each phase. */
+:root {
+  --phase-SOURCING: #1d4ed8;  /* Research/Ready to Call — blue, per owner request */
+  --phase-CONTACT: #2563eb;
+  --phase-EVALUATION: #7c3aed;
+  --phase-NEGOTIATION: #b45309;
+  --phase-V2: #94a3b8;
+  --phase-WON: #15803d;
+  --phase-LOST: #b3261e;
+}
+.kanban .col { border-top: 4px solid var(--phase, var(--border-strong)); }
+.kanban .col h3 { color: var(--phase, var(--text-2)); font-weight: 700; }
+.col.phase-SOURCING, .phase-key.phase-SOURCING { --phase: var(--phase-SOURCING); }
+.col.phase-CONTACT, .phase-key.phase-CONTACT { --phase: var(--phase-CONTACT); }
+.col.phase-EVALUATION, .phase-key.phase-EVALUATION { --phase: var(--phase-EVALUATION); }
+.col.phase-NEGOTIATION, .phase-key.phase-NEGOTIATION { --phase: var(--phase-NEGOTIATION); }
+.col.phase-V2, .phase-key.phase-V2 { --phase: var(--phase-V2); }
+.col.phase-WON, .phase-key.phase-WON { --phase: var(--phase-WON); }
+.col.phase-LOST, .phase-key.phase-LOST { --phase: var(--phase-LOST); }
+.kanban .col.phase-V2 { opacity: 0.72; }
+
+.phase-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+.phase-key {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+  color: var(--phase); border-left: 4px solid var(--phase); padding: 2px 8px;
+  background: var(--surface); border-radius: 3px;
+}
+
+/* ---------- comp basis colour coding ---------- */
+/* Renovated comps (green) drive the ARV; as-is comps (blue) drive the potential sell price.
+   The same two hues are used for the comp rows, their tags, and the headline values, so the
+   colour connects each number to the comps that produced it. Colour is never the only
+   signal — every row and value also carries its written basis label. */
+:root {
+  --basis-renovated: #15803d;
+  --basis-renovated-soft: #e6f4ea;
+  --basis-asis: #1d4ed8;
+  --basis-asis-soft: #e6edfb;
+  --basis-unknown: #6b7280;
+  --basis-unknown-soft: #f1f2f4;
+}
+.basis-renovated { --basis: var(--basis-renovated); --basis-soft: var(--basis-renovated-soft); }
+.basis-asis { --basis: var(--basis-asis); --basis-soft: var(--basis-asis-soft); }
+.basis-unknown { --basis: var(--basis-unknown); --basis-soft: var(--basis-unknown-soft); }
+
+tr.comp-row td:first-child { border-left: 4px solid var(--basis); }
+.basis-tag {
+  display: inline-block; font-size: 11px; font-weight: 700; white-space: nowrap;
+  color: var(--basis); background: var(--basis-soft); border: 1px solid var(--basis);
+  border-radius: 999px; padding: 1px 8px;
+}
+
+.headline-values { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0 10px; }
+.headline-value {
+  border: 1px solid var(--basis); border-left-width: 6px; border-radius: var(--radius-lg);
+  background: var(--basis-soft); padding: 12px 14px;
+}
+.headline-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--basis); }
+.headline-amount { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.15; margin: 2px 0 4px; }
+.headline-detail { color: var(--text-2); }
+.headline-hint { margin-top: 6px; }
+
+@media (max-width: 768px) {
+  .headline-values { grid-template-columns: 1fr; }
+}
+
+/* ---------- repair scope: rate slider + estimate vs actual ---------- */
+.rate-slider { width: 100%; accent-color: var(--accent); padding: 0; height: 28px; }
+.rate-ticks { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
+.rate-tick {
+  border: 1px solid transparent; background: none; color: var(--text-3);
+  font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 3px;
+}
+.rate-tick:hover { color: var(--text); background: var(--surface-2); }
+.rate-tick.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.repair-scope th, .repair-scope td { vertical-align: middle; }
+.repair-scope tfoot th { border-top: 2px solid var(--border-strong); background: var(--surface-2); }
+.repair-scope tr.item-good td { background: var(--ok-soft); }
+.repair-scope tr.item-good input:disabled { background: transparent; border-color: transparent; }
+.variance-over { color: var(--danger); font-weight: 700; }
+.variance-under { color: var(--ok); font-weight: 700; }
+.repair-summary { margin-top: 8px; gap: 12px; }
+
+/* ---------- form autosave ---------- */
+.draft-restored { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.autosave-dot::before { content: '●'; color: var(--ok); margin-right: 4px; }
+
+/* ---------- sortable headers + inline editing in the property table ---------- */
+.th-sort {
+  display: inline-flex; align-items: center; gap: 5px; width: 100%;
+  background: none; border: 0; padding: 0; font: inherit; font-weight: 700;
+  color: inherit; text-align: inherit; cursor: pointer;
+}
+.data th.num .th-sort { justify-content: flex-end; }
+.th-sort:hover { color: var(--accent); }
+.sort-arrow { font-size: 9px; opacity: 0.45; }
+.data th[aria-sort]:not([aria-sort='none']) .sort-arrow { opacity: 1; color: var(--accent); }
+
+.inline-cell { display: block; min-width: 0; }
+.inline-cell input, .inline-cell select { padding: 3px 6px; min-height: 26px; font-size: 13px; }
+.inline-display {
+  display: block; width: 100%; text-align: inherit; background: none; padding: 3px 6px;
+  border: 1px solid transparent; border-radius: var(--radius); font: inherit; color: inherit;
+  cursor: text; overflow-wrap: anywhere;
+}
+.inline-display.num { text-align: right; }
+.inline-display:hover { border-color: var(--border-strong); background: var(--surface); }
+.inline-display:focus-visible { border-color: var(--accent); }
+
+/* Stage and priority dropdowns carry their phase colour, matching the pipeline board. */
+.stage-select {
+  font-weight: 700; color: var(--phase); border-color: var(--phase);
+  background: var(--surface);
+}
+.stage-select.phase-SOURCING { --phase: var(--phase-SOURCING); }
+.stage-select.phase-CONTACT { --phase: var(--phase-CONTACT); }
+.stage-select.phase-EVALUATION { --phase: var(--phase-EVALUATION); }
+.stage-select.phase-NEGOTIATION { --phase: var(--phase-NEGOTIATION); }
+.stage-select.phase-V2 { --phase: var(--phase-V2); }
+.stage-select.phase-WON { --phase: var(--phase-WON); }
+.stage-select.phase-LOST { --phase: var(--phase-LOST); }
+.priority-select { font-weight: 600; }
+.priority-select.priority-URGENT { color: var(--danger); border-color: var(--danger); }
+.priority-select.priority-HIGH { color: var(--warn); border-color: var(--warn); }
+
+/* Collapsible script sections keep a long framework from filling the drawer. */
+.script-section { border-top: 1px solid var(--border); margin-top: 6px; }
+.script-section > summary.script-section-title {
+  cursor: pointer; list-style: none; padding: 8px 2px; display: flex;
+  align-items: center; gap: 6px; user-select: none;
+}
+.script-section > summary::-webkit-details-marker { display: none; }
+.script-section > summary::before { content: '▸'; font-size: 10px; color: var(--text-3); }
+.script-section[open] > summary::before { content: '▾'; }
+.script-section > summary:hover { color: var(--accent); }
+
+/* ---------- seller conversation paths (D-152) ---------- */
+/* Two equal buttons that wrap to one per row before they would clip in a narrow drawer. The
+   open one is marked in words ("✓ … open") as well as colour. */
+.path-chooser { border-top: 1px solid var(--border); margin-top: 6px; padding: 10px 2px 4px; }
+.path-chooser-label {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;
+  color: var(--text-2); margin-bottom: 6px;
+}
+.path-chooser-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.path-button {
+  flex: 1 1 130px; min-width: 0; min-height: 44px; display: flex; flex-direction: column;
+  align-items: flex-start; gap: 1px; padding: 6px 10px; text-align: left; cursor: pointer;
+  border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  color: var(--text); font: inherit;
+}
+.path-button:hover:not(:disabled) { border-color: var(--accent); }
+.path-button.open { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.path-button:disabled { opacity: 0.6; cursor: not-allowed; }
+.path-button-label { font-weight: 700; overflow-wrap: anywhere; }
+.path-button-meta { font-size: 11.5px; color: var(--text-2); }
+.path-button.open .path-button-meta { color: var(--accent); font-weight: 600; }
+.path-chooser-hint { margin: 6px 0 0; }
+.path-guidance { margin: 0 0 8px; padding: 6px 8px; border-radius: 6px; background: var(--surface-2, var(--accent-soft)); overflow-wrap: anywhere; }
+.path-finance-unavailable, .path-finance-pending { margin-top: 4px; color: var(--text-2); }
+.path-button.suggested:not(.open) { border-style: dashed; border-color: var(--accent); }
+.path-ineligible { margin: 0 0 8px; }
+.on-file { margin: 2px 0 4px; overflow-wrap: anywhere; }
+.caller-name-setup { margin: 0 0 8px; }
+.path-body { border-left: 3px solid var(--accent-soft); padding-left: 8px; margin-top: 6px; }
+.path-context {
+  border: 1px dashed var(--border); border-radius: var(--radius); padding: 8px 10px;
+  margin: 4px 0 6px; background: var(--surface-2);
+}
+.path-context-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.path-context-list { margin: 4px 0 0; }
+.path-context-row { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 13px; }
+.path-context-row dt { color: var(--text-2); min-width: 9em; }
+.path-context-row dd { margin: 0; overflow-wrap: anywhere; }
+/* A line the app proposed and the owner has not reviewed. */
+.wording-proposed {
+  display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--text-3); border: 1px solid var(--border); border-radius: 999px; padding: 0 6px;
+}
+
+/* The property grid carries twelve columns plus inline controls. Give it a floor width and
+   let the wrapper scroll: without one the browser crushes the text columns until addresses
+   wrap a character per line. */
+table.data.properties-table { min-width: 1320px; }
+.properties-table td, .properties-table th { vertical-align: top; }
+.properties-table th:nth-child(2), .properties-table td:nth-child(2) { min-width: 230px; }
+.properties-table th:nth-child(3), .properties-table td:nth-child(3) { min-width: 110px; }
+.properties-table th:nth-child(4), .properties-table td:nth-child(4),
+.properties-table th:nth-child(5), .properties-table td:nth-child(5),
+.properties-table th:nth-child(6), .properties-table td:nth-child(6) { min-width: 108px; }
+.properties-table th:nth-child(8), .properties-table td:nth-child(8) { min-width: 140px; }
+.properties-table th:nth-child(9), .properties-table td:nth-child(9) { min-width: 130px; }
+/* Addresses wrap on words, never mid-word, now that the column has room. */
+.properties-table .inline-display { overflow-wrap: normal; word-break: normal; }
+
+/* The snapshot/durability banner. Its own class rather than reusing `.backup-banner`: they
+   can be on screen together, and a test that asserts on one must not match the other. */
+.snapshot-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin: 10px 18px 0; border-radius: 6px;
+}
+.snapshot-banner-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+/* Library tab strip. Its own .content block so it lines up with the page beneath it, with the
+   bottom padding removed so the two do not stack into a gap. */
+.content.library-bar { padding-bottom: 0; }
+.content.library-bar .tabs { margin-bottom: 0; }
+
+/* Divider between the four places to work and the shelf below them (D-079). Inset to the
+   same gutter as the links so it reads as a grouping, not a page break. It collapses with
+   the labels when the sidebar is collapsed to icons. */
+.nav-rule {
+  border: 0; border-top: 1px solid var(--border);
+  margin: 10px 14px; opacity: 0.7;
+}
+.nav-collapsed .nav-rule { margin: 10px 12px; }
+
+/* ---------- disposition queue (D-084) ---------- */
+/* Rows are work, ordered by what is most pressing. The left edge carries the urgency so the
+   shape of the day is readable before any text is. */
+.disp-queue { display: flex; flex-direction: column; gap: 10px; }
+.disp-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong); border-radius: 10px;
+  padding: 12px 14px; box-shadow: var(--dash-shadow);
+}
+.disp-urgent { border-left-color: var(--danger); }
+.disp-due { border-left-color: var(--amber); }
+.disp-watch { border-left-color: var(--border-strong); }
+
+.disp-row-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.disp-address {
+  border: 0; background: none; padding: 0; font: inherit; font-size: 15px; font-weight: 700;
+  color: var(--accent); cursor: pointer; text-align: left;
+}
+.disp-address:hover { text-decoration: underline; }
+.disp-stage { display: block; font-size: 11.5px; color: var(--text-2); margin-top: 1px; }
+
+.disp-badge {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto;
+}
+.disp-badge-urgent { background: #fdecea; color: #98342a; }
+.disp-badge-due { background: #fdf3e2; color: #8a5b12; }
+.disp-badge-watch { background: var(--surface-2); color: var(--text-2); }
+
+.disp-signals { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.disp-signals li { font-size: 13px; line-height: 1.45; }
+/* The suggestion sits under the fact, quieter than it: the fact is what the app knows, the
+   suggestion is only what it would consider. */
+.disp-suggestion { display: block; font-size: 11.5px; color: var(--text-2); }
+
+/* ---------- sellers (D-092) ---------- */
+/* One card per person, their properties listed under them — the arrangement is the whole
+   point: a seller with four houses should read as one relationship, not four rows. */
+.content.relationships-bar { padding-bottom: 0; }
+.content.relationships-bar .tabs { margin-bottom: 0; }
+.seller-list { display: flex; flex-direction: column; gap: 10px; }
+.seller-row { padding: 12px 14px; }
+.seller-name { font-size: 15px; }
+.seller-company { color: var(--text-2); font-size: 13px; }
+.seller-flags { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+.seller-flag {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2);
+  white-space: nowrap;
+}
+.seller-flag.count { background: var(--nav-bg-2); color: #fff; }
+/* Do-not-contact is the one flag that changes whether a call may happen at all. */
+.seller-flag.dnc { background: #fdecea; color: #98342a; }
+.seller-properties { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.seller-properties li { font-size: 13px; }
+
+/* A badge that is also a way through: the AGENT RECORD chip on a contact row opens the
+   relationship record for the same person. Styled as a badge because that is what it is —
+   a fact about this contact — with the affordances of the button it also is. */
+.contact-agent-link { cursor: pointer; font: inherit; font-size: 10px; letter-spacing: 0.04em; }
+.contact-agent-link:hover { border-color: var(--ok); text-decoration: underline; }
+
+/* A pressed choice that is neither destructive nor primary — the "Later" in a Dead / Keep / Later row (D-139). */
+.btn.active { background: var(--text); border-color: var(--text); color: var(--surface); }
+
+/* ---------------------------------------------------------------------------
+   The favorite star (D-148)
+
+   One rule set for every screen a lead appears on. Amber when starred and a
+   grey outline when not, because the two states have to be legible at a glance
+   down a column of twenty-five rows — colour alone is not enough, so the glyph
+   fills as well. Sized by its caller; everything here is layout-independent.
+   --------------------------------------------------------------------------- */
+.fav-star {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: none; padding: 2px; margin: 0; cursor: pointer;
+  color: var(--text-3); line-height: 0; border-radius: 6px; flex: none;
+}
+.fav-star:hover { color: var(--amber-strong); background: var(--amber-soft); }
+.fav-star.on { color: var(--amber-strong); }
+.fav-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Board card: the address takes the room, the star sits at the end of the line. */
+.kcard-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+
+/* D-150: lead identity badges — one look on every screen a lead appears. */
+.lead-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; vertical-align: middle; }
+.lead-badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  line-height: 1.5; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis;
+}
+.lead-badges.compact .lead-badge { font-size: 11px; padding: 0 6px; }
+.lead-badge.tone-purple { background: var(--tone-purple-soft); color: var(--tone-purple); }
+.lead-badge.tone-blue { background: var(--tone-blue-soft); color: var(--tone-blue); }
+.lead-badge.tone-amber { background: var(--tone-amber-soft); color: #8a5300; }
+.lead-badge.tone-slate { background: var(--tone-slate-soft); color: var(--tone-slate); }
+.lead-badge.tone-red { background: var(--tone-red-soft); color: var(--tone-red); }
+.ppl-fields-app { display: grid; gap: 8px; }
+.ppl-fields-app label.small { display: grid; gap: 3px; }
+.lsd-list { max-height: 160px; overflow: auto; margin: 4px 0 0; padding-left: 18px; }
+.source-superseded { opacity: 0.7; }
+.source-superseded strong { text-decoration: line-through; }
+.practice-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-left: 4px solid var(--tone-purple); }
+
+/* Practice workspace: the simulated phone. Dark, like the macOS call window it stands in for. */
+.pphone-layer { position: fixed; top: 14px; right: 14px; z-index: 1000; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif; }
+.pphone-prompt, .pphone-call {
+  width: 330px; color: #f5f5f7; background: rgba(36, 36, 40, 0.97); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35); padding: 14px 16px; backdrop-filter: blur(14px);
+}
+.pphone-app { font-size: 11.5px; color: #a1a1a6; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.pphone-app-icon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: #30d158; color: #fff; font-size: 12px; }
+.pphone-prompt-title { margin: 0; font-size: 15px; font-weight: 650; }
+.pphone-prompt-sub { margin: 2px 0 12px; font-size: 12.5px; color: #c7c7cc; }
+.pphone-prompt-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.pphone-btn { min-width: 84px; min-height: 32px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.1); color: #f5f5f7; font-weight: 600; cursor: pointer; }
+.pphone-btn.primary { background: #30d158; border-color: #30d158; color: #fff; }
+.pphone-btn:focus-visible, .pphone-round:focus-visible, .pphone-chip:focus-visible { outline: 2px solid #64d2ff; outline-offset: 2px; }
+.pphone-head { display: flex; align-items: center; gap: 10px; }
+.pphone-avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(#8e8e93, #636366); font-weight: 700; color: #fff; flex: 0 0 auto; }
+.pphone-who { display: grid; min-width: 0; }
+.pphone-who strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pphone-sub { font-size: 12px; color: #a1a1a6; }
+.pphone-status { margin: 10px 0 8px; font-size: 13.5px; color: #e5e5ea; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.phase-connected .pphone-status { color: #30d158; font-size: 16px; font-weight: 650; }
+.pphone-scenario { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px; border-radius: 10px; background: rgba(100, 210, 255, 0.1); font-size: 11.5px; color: #64d2ff; }
+.pphone-chip { border: 1px solid rgba(100, 210, 255, 0.5); background: transparent; color: #64d2ff; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.pphone-controls { display: flex; justify-content: space-around; gap: 8px; }
+.pphone-round { display: grid; justify-items: center; gap: 3px; width: 64px; padding: 0; border: 0; background: transparent; color: #f5f5f7; cursor: pointer; font-size: 18px; }
+.pphone-round > span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.pphone-round.on > span { background: #f5f5f7; color: #1c1c1e; }
+.pphone-round.end > span { background: #ff3b30; color: #fff; transform: rotate(135deg); }
+.pphone-round small { font-size: 11px; color: #c7c7cc; }
+.pphone-practice-note { margin: 10px 0 0; font-size: 10.5px; color: #8e8e93; text-align: center; }
+
+/* At phone width: the iPhone's own full-screen call. */
+@media (max-width: 760px) {
+  .pphone-layer { inset: 0; top: 0; right: 0; }
+  .pphone-prompt { position: absolute; left: 12px; right: 12px; top: 12px; width: auto; }
+  .pphone-call {
+    position: absolute; inset: 0; width: auto; border-radius: 0; border: 0; padding: 70px 24px 40px;
+    background: linear-gradient(180deg, #3a3a3c 0%, #1c1c1e 70%); display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .pphone-call .pphone-head { flex-direction: column; gap: 14px; }
+  .pphone-call .pphone-avatar { width: 96px; height: 96px; font-size: 34px; }
+  .pphone-call .pphone-who strong { font-size: 28px; font-weight: 500; white-space: normal; }
+  .pphone-call .pphone-status { font-size: 16px; margin-top: 8px; }
+  .pphone-call .pphone-scenario { justify-content: center; margin-top: 18px; }
+  .pphone-call .pphone-controls { margin-top: auto; width: 100%; max-width: 320px; }
+  .pphone-call .pphone-round > span { width: 72px; height: 72px; font-size: 26px; }
+}

@@ -1,0 +1,367 @@
+/* ==========================================================================
+   Calls — the daily call workspace (D-127).
+
+   Sits on the dashboard's card chrome (`.dashboard .card`, pills, page header) so it reads as
+   part of the same product. Declared here is only what this screen needs: the metric strip, the
+   three-column calling layout and the disposition bar pinned under it.
+
+   Desktop is where the calling happens. Below 1180px the seller and the notes come first and
+   the property and record sit side by side under them; below 760px everything is one column and
+   the disposition buttons wrap to two rows. Gaps shrink before type does.
+   ========================================================================== */
+
+.calls-page { padding-bottom: 120px; }
+.calls-tagline { margin: -12px 0 14px; color: var(--text-2); font-size: 13px; }
+
+/* ---------- goal ---------- */
+.calls-goal { display: flex; align-items: center; gap: 8px; }
+.calls-goal label { font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
+.calls-goal input { width: 78px; min-height: 36px; text-align: right; font-weight: 700; }
+.calls-save-error { color: var(--danger); }
+
+/* ---------- metrics ---------- */
+.dashboard .calls-metrics { margin-bottom: 14px; padding: 14px 16px; }
+.calls-tiles {
+  list-style: none; margin: 0 0 12px; padding: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+}
+.calls-tile {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px;
+  background: var(--tone-soft, var(--surface-2)); border: 1px solid transparent;
+}
+.calls-tile-value { font-size: 24px; font-weight: 750; line-height: 1.1; color: var(--tone, var(--text)); font-variant-numeric: tabular-nums; }
+.calls-tile-label { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+.calls-goal-progress { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.calls-goal-progress > span { white-space: nowrap; }
+.calls-bar {
+  position: relative; flex: 1; height: 8px; min-width: 80px; border-radius: 99px;
+  background: var(--surface-2); overflow: hidden;
+}
+.calls-bar > span {
+  position: absolute; inset: 0 auto 0 0; border-radius: 99px;
+  background: linear-gradient(90deg, var(--tone-green), #22a064); transition: width 0.25s ease;
+}
+/* While calling, the numbers stay on screen but give the seller the height. */
+.calls-active .calls-tagline { display: none; }
+.calls-active .page-header { margin-bottom: 10px; }
+.dashboard.calls-active .calls-metrics { padding: 8px 12px; margin-bottom: 10px; }
+.calls-active .calls-tiles { gap: 6px; margin-bottom: 6px; }
+.calls-active .calls-tile { flex-direction: row; align-items: baseline; gap: 6px; padding: 5px 9px; }
+.calls-active .calls-tile-value { font-size: 17px; }
+.calls-toast { display: flex; align-items: center; gap: 8px; }
+.calls-toast .link-btn { margin-left: auto; color: inherit; }
+
+/* ---------- start / paused / complete ---------- */
+.dashboard .calls-hero { margin-bottom: 14px; padding: 22px 24px; text-align: left; }
+.calls-hero h3 { font-size: 19px; margin: 0 0 6px; }
+.calls-start {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 56px; padding: 12px 34px; margin: 8px 10px 4px 0;
+  border: 0; border-radius: 12px; background: var(--amber); color: #2a1a00;
+  font-size: 18px; font-weight: 800; letter-spacing: 0.01em;
+  box-shadow: 0 2px 0 var(--amber-strong), var(--dash-shadow);
+}
+.calls-start:hover { background: #f4ad33; }
+.calls-start:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.calls-complete { text-align: center; }
+.calls-complete .row { justify-content: center; }
+.calls-complete-count { font-size: 44px; font-weight: 800; color: var(--tone-green); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.calls-summary { margin: 16px 0; text-align: left; }
+.calls-summary h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); }
+.calls-summary dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.calls-summary dl > div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.calls-summary dt { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+.calls-summary dd { margin: 0; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+/* ---------- queue list ---------- */
+.calls-queue-list { list-style: none; margin: 0; padding: 0; }
+.calls-queue-list li {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  padding: 9px 4px; border-top: 1px solid var(--dash-border);
+}
+.calls-queue-list li:first-child { border-top: 0; }
+.calls-queue-list li.waiting, .calls-queue-list li.skipped { opacity: 0.7; }
+.calls-queue-n { color: var(--text-3); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.calls-queue-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.calls-queue-address { font-weight: 600; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.calls-queue-address:hover { text-decoration: underline; }
+/* In the call workspace the star sits inside the address heading, not in a grid column. */
+.calls-address .fav-star { vertical-align: -3px; margin-right: 4px; }
+.calls-queue-detail { flex-basis: 100%; overflow-wrap: anywhere; }
+
+/* ---------- the calling session ---------- */
+.dashboard .calls-session-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 14px; margin-bottom: 12px;
+}
+.calls-session-progress { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px; flex-wrap: wrap; }
+.calls-position { font-size: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; margin: 0; font-weight: 700; line-height: inherit; }
+/* Focus lands here after a timed advance (D-150 audit F14): visible, but not a box around the bar. */
+.calls-position:focus { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.calls-position:focus:not(:focus-visible) { outline: none; }
+.calls-phones[disabled] { opacity: 0.85; }
+.calls-phones-locked { margin: 4px 0 0; }
+.calls-redial { margin-top: 6px; }
+.calls-redial-confirm { margin-top: 8px; }
+.calls-reason-detail { overflow-wrap: anywhere; }
+.calls-session-progress .calls-bar { flex-basis: 140px; }
+.calls-session-actions { flex-wrap: nowrap; }
+.calls-skip { width: 270px; }
+.calls-skip select, .calls-skip input { margin: 0 0 8px; }
+.calls-window { margin-bottom: 12px; }
+
+.calls-grid {
+  display: grid; gap: 12px; align-items: start;
+  grid-template-columns: minmax(230px, 290px) minmax(0, 1fr) minmax(270px, 350px);
+}
+.calls-center { display: grid; gap: 12px; min-width: 0; }
+.dashboard .calls-panel { padding: 14px 16px; min-width: 0; }
+.calls-panel .card-head { margin-bottom: 8px; }
+.calls-loading { padding: 40px; text-align: center; }
+
+.calls-sub { margin: 0; color: var(--text-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.calls-pills, .calls-tags { gap: 5px; margin: 8px 0; display: flex; flex-wrap: wrap; }
+.calls-links { margin-top: 10px; }
+
+/* property */
+.calls-photo { margin: -2px 0 10px; }
+.calls-photo .property-thumb { width: 100%; height: 150px; border-radius: 9px; overflow: hidden; display: block; object-fit: cover; }
+.calls-address { font-size: 16px; margin: 0 0 2px; overflow-wrap: anywhere; }
+.calls-facts { margin: 8px 0 0; display: grid; gap: 6px; }
+.calls-fact { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.calls-fact dt { color: var(--text-2); }
+.calls-fact dd { margin: 0; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.calls-fact-note { display: block; font-size: 11px; font-weight: 500; color: var(--warn); }
+.calls-facts-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.calls-facts-row .calls-fact { flex-direction: column; gap: 0; }
+.calls-facts-row .calls-fact dd { text-align: left; }
+
+/* contact */
+.calls-contact-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.calls-contact-name { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+.calls-phones { border: 0; padding: 0; margin: 12px 0 10px; display: grid; gap: 6px; }
+.calls-phone {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: center;
+  padding: 8px 10px; border: 1px solid var(--dash-border); border-radius: 9px; cursor: pointer;
+}
+.calls-phone input { width: auto; grid-row: span 2; }
+.calls-phone.selected { border-color: var(--accent); background: var(--accent-soft); }
+.calls-phone.blocked { cursor: not-allowed; opacity: 0.6; }
+.calls-phone.blocked .calls-phone-number { text-decoration: line-through; }
+.calls-phone-number { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calls-phone-meta { font-size: 12px; color: var(--text-2); overflow-wrap: anywhere; }
+.calls-call-btn {
+  width: 100%; min-height: 50px; border: 0; border-radius: 10px;
+  background: var(--tone-green); color: #fff; font-size: 17px; font-weight: 800;
+}
+.calls-call-btn:hover { background: #12663e; }
+.calls-dial-note { margin: 6px 0 0; }
+
+/* notes & script */
+.calls-keyline { margin: 0 0 6px; font-size: 13px; overflow-wrap: anywhere; }
+.calls-property-notes {
+  margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--amber); background: var(--amber-soft);
+  border-radius: 0 8px 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px;
+  max-height: 180px; overflow-y: auto;
+}
+.calls-live-notes textarea { min-height: 96px; font-size: 14px; }
+.calls-cues { margin: 0 0 8px; padding-left: 18px; font-size: 13px; }
+.calls-cues li { margin-bottom: 3px; }
+.calls-script-section { border-top: 1px solid var(--dash-border); padding: 6px 0; }
+.calls-script-section summary { cursor: pointer; font-weight: 650; font-size: 13px; }
+.calls-script-section ul { margin: 6px 0 2px; padding-left: 18px; font-size: 12.5px; color: var(--text-2); }
+.calls-script-section li.say { color: var(--text); font-weight: 550; }
+
+/* record */
+.calls-tabs { margin-bottom: 10px; flex-wrap: wrap; overflow: visible; }
+.calls-tabs button { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; padding-left: 7px; padding-right: 7px; }
+.calls-timeline, .calls-list { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow-y: auto; }
+.calls-timeline li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--dash-border); font-size: 12.5px; }
+.calls-timeline li:first-child { border-top: 0; }
+.calls-timeline li.card-empty, .calls-timeline li:has(> .link-btn) { display: block; }
+.calls-when { color: var(--text-3); font-variant-numeric: tabular-nums; }
+.calls-what { overflow-wrap: anywhere; }
+.calls-list li { padding: 7px 0; border-top: 1px solid var(--dash-border); font-size: 13px; overflow-wrap: anywhere; }
+.calls-list li:first-child { border-top: 0; }
+.calls-next { color: var(--accent); }
+
+/* ---------- dispositions ---------- */
+.calls-dispositions {
+  position: sticky; bottom: 0; z-index: 20; margin-top: 12px;
+  background: var(--surface); border: 1px solid var(--dash-border); border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 20px rgba(16, 30, 48, 0.08); padding: 10px 12px;
+}
+.calls-return { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.calls-return .btn { margin-left: auto; white-space: nowrap; }
+.calls-dispo-buttons { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) auto; gap: 8px; }
+.calls-dispo {
+  position: relative; min-height: 52px; padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 14px; font-weight: 750;
+}
+.calls-dispo:hover:not(:disabled) { border-color: var(--border-strong); background: var(--surface-2); }
+.calls-dispo:disabled { opacity: 0.55; cursor: not-allowed; }
+.calls-dispo.active { outline: 2px solid var(--accent); }
+.calls-dispo-key {
+  position: absolute; top: 4px; left: 6px; font-size: 10px; font-weight: 700; color: var(--text-3);
+}
+.dispo-contacted { border-color: #bfe0cd; background: var(--ok-soft); color: var(--ok); }
+.dispo-follow_up { border-color: #c4d9f2; background: var(--info-soft); color: var(--info); }
+.dispo-offer_made { border-color: #d6c8f3; background: var(--tone-purple-soft); color: var(--tone-purple); }
+.dispo-not_interested { border-color: #eec7c5; background: var(--danger-soft); color: var(--danger); }
+.calls-dispo-more { min-width: 84px; }
+.calls-more-menu { bottom: calc(100% + 6px); top: auto; width: 290px; max-height: 60vh; overflow-y: auto; }
+
+.calls-dispo-form {
+  display: grid; gap: 10px; margin-bottom: 10px; padding: 12px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--dash-border);
+}
+.calls-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.calls-custom-date { width: auto; min-width: 210px; }
+.calls-inline-field { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.calls-offer-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.calls-offer-row .calls-inline-field input { width: 180px; font-size: 16px; font-weight: 700; }
+.calls-choice { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; }
+.calls-choice input, .calls-check input { width: auto; margin-right: 5px; }
+.calls-checks { gap: 14px; }
+.calls-check { font-size: 12.5px; color: var(--text-2); display: inline-flex; align-items: center; }
+.calls-form-actions .btn { min-height: 40px; min-width: 110px; }
+.calls-dispo-error { margin: 0 0 8px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .calls-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .calls-center { grid-column: 1 / -1; order: -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .calls-center .calls-contact, .calls-center .calls-script { grid-row: span 2; }
+  .calls-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calls-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .calls-page { padding: 12px 10px 150px; }
+  .calls-grid, .calls-center { grid-template-columns: minmax(0, 1fr); }
+  .calls-center .calls-contact, .calls-center .calls-script { grid-row: auto; }
+  .calls-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .calls-tile-value { font-size: 20px; }
+  .calls-goal-progress { flex-direction: column; align-items: stretch; gap: 6px; }
+  .calls-dispo-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .calls-dispo { min-height: 48px; font-size: 13px; }
+  .calls-dispo-buttons > .control-anchor { grid-column: span 3; }
+  .calls-dispo-more { width: 100%; min-height: 40px; }
+  .calls-start { width: 100%; margin-right: 0; }
+  .calls-session-actions { flex-wrap: wrap; }
+  .calls-facts-row { grid-template-columns: minmax(0, 1fr); }
+  .calls-facts-row .calls-fact { flex-direction: row; justify-content: space-between; }
+  .calls-return { flex-direction: column; align-items: stretch; }
+}
+
+/* The backlog (D-139): the queue's rows, dimmed, since nothing here will be offered until added back. */
+.calls-backlog .calls-queue-list li { opacity: 0.85; }
+.calls-backlog .card-head { flex-wrap: wrap; gap: 6px 12px; }
+
+/* D-144: rows the operator ticks. The box takes its own column ahead of the number.
+   D-148 adds the star between the number and the lead, in its own narrow column so a starred
+   row and an unstarred one keep the address in the same place down the list. */
+.calls-queue-list.selectable li { grid-template-columns: 22px 30px 24px minmax(0, 1fr) auto; }
+.calls-pick-box { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.calls-queue-actions { gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.calls-selection {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  padding: 6px 4px 8px; border-bottom: 1px solid var(--dash-border); min-height: 40px;
+}
+/* The app's input rules size text fields to the row; a tick-box keeps its own size. */
+.calls-selection input[type='checkbox'], .calls-autofill input[type='checkbox'], .calls-pick-box {
+  width: 16px; min-width: 16px; height: 16px; min-height: 0; flex: 0 0 auto; margin: 0; padding: 0;
+  accent-color: var(--accent);
+}
+.calls-selection label { flex-wrap: nowrap; align-items: center; }
+
+/* How today's goal is made up, and who fills it. */
+.dashboard .calls-fill { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; margin-bottom: 12px; }
+.calls-autofill { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13.5px; }
+.calls-autofill input[type='checkbox'] { margin-top: 3px; }
+.calls-fill-mix { margin: 0; color: var(--text-2); }
+.calls-planned .card-head { flex-wrap: wrap; gap: 6px 12px; }
+@media (max-width: 640px) {
+  .calls-queue-list.selectable li { grid-template-columns: 22px minmax(0, 1fr); }
+  .calls-queue-list.selectable .calls-queue-n { display: none; }
+  .calls-queue-list.selectable .calls-queue-actions { grid-column: 2; justify-content: flex-start; }
+}
+
+/* ==========================================================================
+   D-150 — views, readiness, preview, and the dial sequence.
+   ========================================================================== */
+.dashboard .calls-views { padding: 12px 16px; margin-bottom: 12px; display: grid; gap: 8px; }
+.calls-view-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.calls-view-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text);
+  font-weight: 650; font-size: 13px; cursor: pointer;
+}
+.calls-view-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.calls-view-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.calls-view-hint { margin: 0; }
+.calls-view-narrow { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: end; }
+.calls-view-narrow label.small { display: grid; gap: 3px; }
+.calls-view-narrow select, .calls-view-narrow input[type='search'] { min-height: 32px; width: auto; min-width: 140px; }
+.calls-check-inline { display: inline-flex !important; grid-auto-flow: column; align-items: center; gap: 6px !important; }
+.calls-check-inline input[type='checkbox'] { width: 16px; min-width: 16px; height: 16px; margin: 0; }
+.calls-view-saved { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.calls-saved-view { display: inline-flex; gap: 2px; align-items: center; background: var(--surface-2); border-radius: 999px; padding: 0 6px; }
+.calls-save-view-name { width: 150px; min-height: 30px; }
+
+.dashboard .calls-readiness { padding: 12px 16px; margin-bottom: 12px; }
+.calls-ready-tiles { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.calls-ready-tiles li { padding: 6px 12px; border-radius: 9px; background: var(--surface-2); font-size: 13px; }
+.calls-ready-tiles li strong { font-size: 18px; margin-right: 4px; font-variant-numeric: tabular-nums; }
+.calls-ready-tiles .accent-green strong { color: var(--tone-green); }
+.calls-ready-tiles .accent-amber strong { color: var(--tone-amber); }
+.calls-ready-tiles .accent-red strong { color: var(--tone-red); }
+.calls-attention { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.calls-attention-group { flex-basis: auto; }
+.calls-attention-group:has(> .calls-attention-list) { flex-basis: 100%; }
+.calls-attention-list { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; }
+.calls-attention-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; padding: 4px 0; border-top: 1px solid var(--dash-border); }
+.calls-role-confirm { gap: 6px; margin-left: auto; }
+
+.calls-preview-first { display: grid; gap: 3px; margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.calls-preview-controls { gap: 10px 20px; flex-wrap: wrap; align-items: end; margin-top: 6px; }
+.calls-wrap-input { display: grid; gap: 3px; }
+.calls-wrap-input input { width: 72px; min-height: 32px; text-align: right; }
+.calls-mix { margin: -6px 0 12px; }
+.calls-manual-note { margin: 0 0 10px; }
+
+/* The sequence bar stays at the top of the screen so Pause and Stop are always one tap away. */
+.dashboard .calls-sequence {
+  position: sticky; top: 0; z-index: 25; padding: 8px 12px; margin-bottom: 10px;
+  border: 1px solid var(--dash-border); box-shadow: var(--dash-shadow);
+}
+.calls-sequence.state-wrap_up { border-color: #f0d9a8; background: #fffaf0; }
+.calls-seq-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.calls-seq-spacer { flex: 1; }
+.calls-seq-actions { gap: 6px; flex-wrap: wrap; }
+.calls-seq-actions .btn { min-height: 36px; }
+.calls-seq-clock { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.calls-seq-clock strong { font-size: 20px; min-width: 52px; }
+.calls-seq-clock strong.soon { color: var(--tone-red); }
+.calls-seq-meter { width: 120px; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; display: inline-block; }
+.calls-seq-meter > span { display: block; height: 100%; background: var(--tone-amber); transition: width 0.25s linear; }
+.calls-seq-staged { display: inline-flex; gap: 6px; align-items: center; }
+.calls-seq-message { margin: 4px 0 0; min-height: 1.2em; }
+.calls-seq-message.warn { color: var(--warn); font-weight: 600; }
+.calls-seq-next { margin: 2px 0 0; }
+.calls-seq-skipped { margin-top: 4px; }
+
+/* Typing into notes never ends up hidden under the sticky bars. */
+.calls-page textarea, .calls-page input { scroll-margin-top: 190px; scroll-margin-bottom: 180px; }
+
+@media (max-width: 760px) {
+  /* On a phone the outcome bar scrolls with the page: a pinned bar plus a keyboard leaves no room
+     for the notes. The sequence bar (Pause / Stop / Save) stays pinned at the top instead. */
+  .calls-active .calls-dispositions { position: static; border-radius: 12px; box-shadow: none; }
+  .calls-seq-actions { width: 100%; }
+  .calls-seq-actions .btn { flex: 1 1 auto; }
+  .calls-seq-meter { width: 80px; }
+  .calls-view-narrow select, .calls-view-narrow input[type='search'] { min-width: 0; width: 100%; }
+  .calls-view-narrow label.small { flex: 1 1 140px; }
+  .calls-role-confirm { margin-left: 0; }
+}

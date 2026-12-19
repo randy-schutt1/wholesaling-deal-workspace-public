@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Add to WDW — Options</title>
+    <link rel="stylesheet" href="popup.css" />
+    <style>
+      body { width: 560px; padding: 18px 20px; }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+           color: var(--muted); margin: 18px 0 8px; }
+      label { display: block; font-weight: 600; margin-bottom: 4px; }
+      input[type='text'] {
+        width: 100%; font: inherit; padding: 7px 9px;
+        border: 1px solid var(--line); border-radius: 6px;
+      }
+      .row { display: flex; gap: 8px; margin-top: 10px; }
+      .row .btn { width: auto; }
+      .choice {
+        display: block; width: 100%; text-align: left; font: inherit; cursor: pointer;
+        border: 1px solid var(--line); border-radius: 8px; background: #fff;
+        padding: 10px 12px; margin-bottom: 8px;
+      }
+      .choice:hover { background: var(--soft); }
+      .choice[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); }
+      .choice .name { font-weight: 700; }
+      .choice .url { font-size: 11px; color: var(--accent); }
+      .choice .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
+      .choice .tick { float: right; color: var(--accent); font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>Which workspace do captures go into?</h1>
+    <p class="muted">
+      Your data is stored by the browser per <strong>address</strong>, so these are two separate
+      databases. They hold the same records only while both are signed in to the same cloud
+      account — use <strong>Test connection</strong> below to see whether the one you pick is
+      syncing.
+    </p>
+
+    <div id="choices"></div>
+
+    <h2>Or another address</h2>
+    <label for="base" class="muted">WDW address</label>
+    <input id="base" type="text" spellcheck="false" placeholder="http://localhost:4173" />
+    <div class="row">
+      <button id="save" class="btn" type="button">Save</button>
+      <button id="test" class="btn secondary" type="button">Test connection</button>
+    </div>
+    <div id="result" class="note"></div>
+  </body>
+  <script type="module" src="options.js"></script>
+</html>

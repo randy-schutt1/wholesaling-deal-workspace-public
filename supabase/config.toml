@@ -1,0 +1,3 @@
+# Supabase CLI project config. The ref is not a secret — it is the subdomain of the project's
+# public URL. Access tokens and keys live in `.env` and the CLI's own credential store.
+project_id = "ormfsdywuacyzsbixzrj"

@@ -1,0 +1,165 @@
+/* ==========================================================================
+   Buyers — the cash-buyer demand database.
+
+   The same desktop split as Realtors, for the same reason: an operator working dispositions
+   moves through twenty buyers in a sitting, and a list→detail→back round trip on every one of
+   them is the difference between working the list and abandoning it.
+
+   Almost everything here is BORROWED, not redefined. The page imports `realtors.css` and
+   reuses its `.rl-*` control language — panel, list row, tile strip, definition rows, badges,
+   walk bar, drawer — so Buyers and Realtors read as sibling modules of one product rather
+   than two designs that happen to share a colour palette. What lives in this file is only
+   what Buyers has and Realtors does not: the buy-box grid, the criteria rows, the matched
+   properties table with its match scores, and the proof-of-funds strip.
+   ========================================================================== */
+
+/* The page shell mirrors `.realtors-page` so the shared `.rl-*` rules land on the same
+   canvas. Kept as its own selector rather than a second class on the element: a screen
+   should not have to claim to be another screen to inherit its layout. */
+.buyers-page {
+  --rl-border: var(--dash-border);
+  --rl-radius: 10px;
+  padding: 20px 22px 28px;
+  max-width: 1720px;
+  width: 100%;
+  background: var(--dash-bg);
+  min-height: calc(100vh - var(--topbar-h, 57px));
+}
+
+.buyers-page .page-header { margin-bottom: 6px; }
+.buyers-page .page-header-titles h1 { font-size: 26px; letter-spacing: -0.02em; }
+.buyers-page .page-subtitle { font-size: 13.5px; }
+
+/* ---------- buy box + criteria ---------- */
+
+/* The buy box is the densest card on the screen and the one read most often mid-call, so its
+   rows are tighter than the shared `.rl-def` and its values are left-aligned in a fixed
+   column — a price band that jumps left and right as the label lengths change is unreadable
+   at a glance. */
+.by-box-defs .rl-def {
+  grid-template-columns: minmax(104px, 40%) minmax(0, 1fr);
+  padding: 5px 0;
+  font-size: 12px;
+}
+.by-box-defs .rl-def dd { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* A criterion row carries an icon so the card scans as a checklist rather than a table. */
+.by-criteria { display: flex; flex-direction: column; }
+.by-criterion {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center; gap: 9px; padding: 6px 0;
+  border-bottom: 1px solid #f0f3f6; font-size: 12.5px;
+}
+.by-criterion:last-child { border-bottom: 0; }
+.by-criterion-icon { color: var(--text-3); display: flex; }
+.by-criterion-label { color: var(--text-2); overflow-wrap: anywhere; }
+.by-criterion-value { font-weight: 600; white-space: nowrap; }
+.by-criterion-value.yes { color: var(--tone-green); }
+.by-criterion-value.no { color: var(--tone-red); }
+.by-criterion-value.avoid { color: var(--tone-amber); }
+.by-criterion-value.unknown { color: var(--text-3); font-weight: 500; }
+
+/* ---------- matched properties ---------- */
+.by-match-score {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  border-radius: 5px; padding: 1px 6px; white-space: nowrap;
+}
+.by-match-score.strong { background: var(--tone-green-soft); color: var(--tone-green); }
+.by-match-score.possible { background: var(--tone-amber-soft); color: var(--tone-amber); }
+.by-match-score.weak { background: var(--tone-slate-soft); color: var(--tone-slate); }
+.by-match-score.unknown { background: var(--tone-slate-soft); color: var(--text-3); font-weight: 600; }
+.by-match-score.manual { background: var(--tone-purple-soft); color: var(--tone-purple); }
+
+/* The action cell holds a button plus, once a deal is out, a status pill under it. Kept in
+   one column so the table does not gain a sixth header nobody scans. */
+.by-action-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.by-action-cell .rl-badge { font-size: 10px; padding: 1px 6px; }
+
+/* ---------- proof of funds ---------- */
+.by-pof-note {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 10px;
+  font-size: 11.5px; line-height: 1.45; color: var(--text-3);
+}
+
+/* ---------- buy box editor (drawer) ---------- */
+.by-range-pair { display: grid; grid-template-columns: 1fr 14px 1fr; align-items: end; gap: 6px; }
+.by-range-dash { text-align: center; color: var(--text-3); padding-bottom: 10px; }
+
+/* Criteria rows in the drawer: a four-way segmented control, wider than the realtor
+   tri-state because "Avoid" is a real answer here and has to fit. */
+.by-answer-group { display: inline-flex; border: 1px solid var(--rl-border); border-radius: 7px; overflow: hidden; }
+.by-answer-group button {
+  border: 0; background: var(--surface); color: var(--text-3); padding: 4px 10px;
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; min-height: 28px;
+}
+.by-answer-group button + button { border-left: 1px solid var(--rl-border); }
+.by-answer-group button:hover { background: var(--surface-2); }
+.by-answer-group button[aria-pressed='true'].yes { background: var(--tone-green-soft); color: var(--tone-green); }
+.by-answer-group button[aria-pressed='true'].no { background: var(--tone-red-soft); color: var(--tone-red); }
+.by-answer-group button[aria-pressed='true'].avoid { background: var(--tone-amber-soft); color: var(--tone-amber); }
+.by-answer-group button[aria-pressed='true'].unknown { background: var(--surface-2); color: var(--text-2); }
+
+/* ---------- send-deal dialog ---------- */
+.by-package {
+  border: 1px solid var(--rl-border); border-radius: 8px; padding: 10px 12px;
+  background: var(--surface-2); max-height: 240px; overflow-y: auto;
+}
+.by-package dl { margin: 0; }
+.by-package .rl-def { font-size: 12px; padding: 4px 0; }
+.by-package .rl-def dd.missing { color: var(--text-3); font-weight: 400; font-style: italic; }
+
+/* ---------- property workspace: the buyers on this deal ---------- */
+.by-property-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid #f0f3f6;
+}
+.by-property-row:last-child { border-bottom: 0; }
+.by-property-row-text { min-width: 0; flex: 1 1 auto; }
+.by-property-row-name {
+  border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text); text-align: left; cursor: pointer;
+}
+.by-property-row-name:hover { color: var(--accent); text-decoration: underline; }
+ /* The sub-line carries the match pill alongside the price band, so it is a flex row rather
+    than plain text — the pill must sit on the baseline of the words beside it, and wrap
+    cleanly when the disposition card is in the workspace's narrow right column. */
+.by-property-row-sub {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  font-size: 11.5px; color: var(--text-3); line-height: 1.6;
+}
+
+/* ==========================================================================
+   Responsive — the shared `.rl-*` breakpoints already handle the split, the tile strips and
+   the drawer. Only the Buyers-specific grids need their own rules.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .buyers-page { padding: 14px 10px 20px; }
+  .by-box-defs .rl-def { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .by-box-defs .rl-def dd { text-align: left; }
+  .by-range-pair { grid-template-columns: minmax(0, 1fr); }
+  .by-range-dash { display: none; }
+}
+
+/* ==========================================================================
+   Property workspace — the match list, with the "contact first" rows highlighted
+   ========================================================================== */
+.by-rec-row {
+  background: var(--tone-green-soft, #eef7f1); margin: 0 -6px; padding-left: 6px; padding-right: 6px;
+  border-radius: 6px; border-bottom-color: rgba(0, 0, 0, 0.05);
+}
+.by-rec-position {
+  flex: 0 0 18px; width: 18px; height: 18px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  background: transparent; color: transparent;
+}
+.by-rec-row .by-rec-position { background: var(--tone-green, #1f7a4d); color: #fff; }
+.by-rec-legend {
+  display: inline-block; padding: 0 5px; border-radius: 4px;
+  background: var(--tone-green-soft, #eef7f1); color: var(--tone-green, #1f7a4d); font-weight: 700;
+}
+.by-match-score.weaker { background: var(--tone-amber-soft); color: var(--tone-amber); font-weight: 600; }
+.by-closed-note { color: var(--tone-green, #1f7a4d); font-weight: 600; }
+/* The list never grows the card past this; it scrolls inside it instead. */
+.by-property-scroll { max-height: 360px; overflow-y: auto; padding-right: 4px; }

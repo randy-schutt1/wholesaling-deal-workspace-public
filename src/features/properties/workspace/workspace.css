@@ -1,0 +1,874 @@
+/* Call command centre — the property workspace's three-column layout and its cards.
+   Uses the app's existing tokens (--surface, --border, --accent, --amber, --phase-*) so this
+   screen sits inside the same design system as the dashboard and the pipeline board. */
+
+.workspace-page { padding: 16px 18px 24px; max-width: 1720px; }
+
+/* ---------- header ---------- */
+
+.wk-header { margin-bottom: 12px; }
+
+.wk-breadcrumb-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 10px; flex-wrap: wrap;
+}
+.wk-breadcrumb { font-size: 13px; color: var(--text-3); min-width: 0; }
+.wk-walk { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.wk-walk .btn { padding: 3px 10px; line-height: 1.2; font-size: 14px; }
+.wk-walk-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wk-breadcrumb-current { color: var(--text-2); font-weight: 600; }
+
+.link-btn {
+  border: 0; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: var(--accent); cursor: pointer;
+}
+.link-btn:hover { color: var(--accent-hover); text-decoration: underline; }
+.link-btn.small { font-size: 12px; }
+
+/* Two columns: the property on the left, what to do about it on the right. The stage row is
+   inside the left column rather than under both, so it rises beside the next-action card
+   instead of leaving a band of white space above itself. */
+.wk-header-main { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+/* The stage row follows the address immediately — not pushed to the foot of the column to
+   meet the card beside it, which is what put a band of white space above it. The two columns
+   end within about thirty pixels of each other, which reads as level without either one
+   having to stretch. */
+.wk-header-lead {
+  /* A 360px basis, not 420: flex wraps on base sizes before it shrinks anything, and with
+     the script drawer open on a 1440 screen the record pane is ~900px — 420 + the actions
+     column was ten pixels too wide, so the two stacked and the header doubled in height. */
+  flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 14px;
+}
+.wk-header-id { display: flex; gap: 16px; align-items: flex-start; }
+
+/* Keeps the app-wide `cover-thumb` name — the property's picture is the same concept here
+   as in a list row, just larger. */
+.wk-cover {
+  flex: 0 0 auto; width: 168px; height: 108px; padding: 0; overflow: hidden;
+  border-radius: var(--radius-lg); border: 1px solid var(--border);
+  background: var(--surface-2); cursor: pointer; display: grid; place-items: center;
+}
+.wk-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wk-cover-empty { font-size: 30px; opacity: 0.5; }
+
+/* A floor on the address, so the buttons beside it wrap as a block rather than eating into
+   it one at a time and stranding the last one on a row of its own. */
+.wk-identity { flex: 1 1 auto; min-width: 0; }
+.wk-identity h1 { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-street { font-size: 26px; line-height: 1.15; letter-spacing: -0.01em; }
+.wk-area { font-size: 17px; font-weight: 500; color: var(--text-2); }
+/* Address and its star on one line, the star pinned to the first line of the heading so a
+   two-line address does not push it halfway down the block (D-148). */
+.wk-title-row { display: flex; align-items: flex-start; gap: 8px; }
+.wk-title-row h1 { min-width: 0; }
+.wk-title-row .wk-fav { margin-top: 4px; }
+.wk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.wk-chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px;
+  background: var(--surface); color: var(--text-2); max-width: 100%;
+}
+.wk-chip-icon { color: var(--text-3); }
+.wk-chip-label { color: var(--text-3); }
+.wk-chip > span:last-child { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+/* The actions column: the buttons, then the next action in the band that used to be empty
+   below them. It claims the width the buttons need before the address gives any up, so five
+   buttons stay on one row and the card beneath them lines up with their right edge. Below
+   ~880px the whole column wraps under the address rather than squeezing. */
+.wk-header-side {
+  display: flex; flex-direction: column; gap: 10px; align-items: stretch;
+  flex: 0 1 auto; min-width: 300px; max-width: 480px; margin-left: auto;
+}
+.wk-header-actions {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+}
+.wk-header-actions .listing-open { white-space: nowrap; }
+
+/* Denser than the same card was in a grid column: the header is a band, not a page, and the
+   whole band has to stay short enough to read at a glance above the pipeline tracker. */
+/* The card's own bottom margin is for stacking in a column of cards; here it is the last
+   thing in the header and the margin is just a gap the header has to grow to hold. */
+.wk-header-side .tasks-card { padding: 10px 12px; margin-bottom: 0; }
+.wk-header-side .tasks-card .card-head { margin-bottom: 8px; }
+.wk-header-side .tasks-card .card-head h2 { font-size: 13px; }
+.wk-header-side .next-action { padding: 8px 10px; }
+.wk-header-side .next-action-meta { margin-top: 3px; }
+/* The two buttons share the due-date's row instead of claiming one of their own. */
+.wk-header-side .next-action-buttons { margin-top: 0; }
+.wk-header-side .next-action-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  flex-wrap: wrap; margin-top: 6px;
+}
+.wk-header-side .next-action-foot .next-action-meta { margin-top: 0; }
+.wk-header-side .next-action .btn { padding: 5px 10px; font-size: 12px; }
+.wk-header-side .task-list { margin-top: 8px; }
+.wk-header-side .task-viewall { margin-top: 8px; }
+.wk-header-side .empty-next p { margin: 4px 0 8px; }
+
+.icon-btn { padding: 8px 11px; font-size: 15px; line-height: 1; }
+.btn.amber { background: var(--amber); border-color: var(--amber-strong); color: #40280a; }
+.btn.amber:hover { background: var(--amber-strong); color: #fff; }
+
+.popover-anchor { position: relative; display: inline-flex; }
+.menu-item {
+  display: block; width: 100%; text-align: left; border: 0; background: none;
+  padding: 7px 10px; border-radius: var(--radius); font: inherit; color: var(--text);
+}
+.menu-item:hover { background: var(--surface-2); }
+.menu-item.danger { color: var(--danger); }
+
+.wk-header-state {
+  display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;
+}
+.wk-state-field { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.wk-state-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.wk-state-field select { width: auto; min-width: 190px; font-weight: 700; }
+
+/* ---------- pipeline tracker ---------- */
+
+.pipeline-progress {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 10px 12px; margin: 12px 0 14px; overflow-x: auto;
+}
+.pipeline-progress ol {
+  display: flex; align-items: center; list-style: none; margin: 0; padding: 0;
+  gap: 0; flex: 1 1 auto; min-width: 0;
+}
+.pp-step { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
+.pp-step + .pp-step::before {
+  content: ''; height: 2px; flex: 1 1 12px; min-width: 12px; background: var(--border);
+  margin: 0 2px;
+}
+.pp-step.done + .pp-step::before, .pp-step.current + .pp-step::before { background: var(--phase); }
+.pp-step button {
+  display: inline-flex; align-items: center; gap: 7px; border: 0; background: none;
+  padding: 4px 6px; border-radius: 999px; color: var(--text-3); font-weight: 600;
+  white-space: nowrap; min-width: 0;
+}
+.pp-step button:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.pp-index {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; background: var(--surface-2); color: var(--text-3);
+  border: 1px solid var(--border); flex: 0 0 auto;
+}
+.pp-label { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+
+.pp-step.done .pp-index { background: var(--phase); border-color: var(--phase); color: #fff; }
+.pp-step.done button { color: var(--text-2); }
+.pp-step.current .pp-index { background: var(--phase); border-color: var(--phase); color: #fff; }
+.pp-step.current button { color: var(--phase); }
+.pp-step.current .pp-label { font-weight: 800; }
+
+.pp-terminal {
+  border: 1px solid var(--phase); color: var(--phase); border-radius: 999px;
+  padding: 3px 12px; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+
+/* Phase colours, shared with the pipeline board and the stage dropdowns. */
+.pp-step.phase-SOURCING, .pp-terminal.phase-SOURCING { --phase: var(--phase-SOURCING); }
+.pp-step.phase-CONTACT, .pp-terminal.phase-CONTACT { --phase: var(--phase-CONTACT); }
+.pp-step.phase-EVALUATION, .pp-terminal.phase-EVALUATION { --phase: var(--phase-EVALUATION); }
+.pp-step.phase-NEGOTIATION, .pp-terminal.phase-NEGOTIATION { --phase: var(--phase-NEGOTIATION); }
+.pp-step.phase-V2, .pp-terminal.phase-V2 { --phase: var(--phase-V2); }
+.pp-step.phase-WON, .pp-terminal.phase-WON { --phase: var(--phase-WON); }
+.pp-step.phase-LOST, .pp-terminal.phase-LOST { --phase: var(--phase-LOST); }
+
+/* ---------- three-column grid ---------- */
+
+/* The middle column carries the evidence→dollars story (Upgrade Needs, then the Repair
+   Estimate it produces) and takes the free space. The right column holds the economics that
+   fall out of it — Deal Analysis, then the Comparable Sales behind the ARV — and sits beside
+   the evidence, because reading "what the work costs" against "what the offer becomes" is
+   the whole point of the layout.
+   The outer two are fixed and the middle one takes what is left, which is the opposite of
+   what `minmax()` on all three produced: grid grows non-flexible tracks to their maximum
+   before a `1fr` sees anything, so the evidence column — the one with the most to say — was
+   the one left pinned at its minimum while the columns beside it took the slack.
+   250 + 340 + 28 of gap is 618, so the middle column still clears its 320px floor in the
+   ~976px the record pane has with the script drawer open on a 1512px screen. The previous
+   set needed 1058px and quietly overflowed, and the breakpoint meant to catch that was
+   measuring the window instead of the pane. */
+.deal-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(320px, 1fr) 340px;
+  /* Columns must be free to shrink below their contents; see D-085. */
+  min-width: 0;
+  gap: 14px; align-items: start;
+}
+/* Room to breathe once the drawer is closed or the screen is bigger. */
+@container record (min-width: 1200px) {
+  .deal-grid { grid-template-columns: 290px minmax(400px, 1fr) 400px; }
+}
+.deal-grid-error { grid-column: 1 / -1; }
+.deal-col { min-width: 0; }
+.deal-col .card { margin-bottom: 14px; }
+.deal-col .card:last-child { margin-bottom: 0; }
+
+.card-head { margin-bottom: 10px; align-items: center; }
+.card-head h2 {
+  margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-2);
+}
+
+/* ---------- key facts ---------- */
+
+.kf-list { margin: 0; display: flex; flex-direction: column; }
+.kf-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 6px 0; border-bottom: 1px solid var(--surface-2);
+}
+.kf-row:last-child { border-bottom: 0; }
+.kf-row dt { font-size: 12.5px; color: var(--text-2); flex: 0 0 auto; }
+.kf-row dd {
+  margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+  justify-content: flex-end; text-align: right; min-width: 0;
+}
+.kf-value { font-weight: 700; font-size: 13.5px; }
+.kf-tags { margin-top: 10px; }
+
+/* Inline editing: the field reads as a value until it is hovered or focused, so the card
+   still scans as a list of facts rather than as a form. The affordance appears on approach,
+   which is the moment it is needed and the only moment it does not add noise. */
+.kf-row.editable { padding: 3px 0; }
+.kf-edit { display: inline-flex; flex-direction: column; align-items: flex-end; min-width: 0; }
+.kf-input {
+  width: auto; min-width: 0; max-width: 100%; text-align: right;
+  font: inherit; font-weight: 700; font-size: 13.5px; color: var(--text);
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius);
+  padding: 2px 5px; min-height: 24px;
+}
+.kf-input:hover:not(:disabled) { border-color: var(--border); background: var(--surface-2); }
+.kf-input:focus {
+  border-color: var(--accent); background: var(--surface);
+  outline: 2px solid var(--accent-soft); outline-offset: 0;
+}
+.kf-input:disabled { opacity: 0.6; }
+.kf-input::placeholder { color: var(--text-3); font-weight: 500; }
+.kf-edit.invalid .kf-input { border-color: var(--danger); }
+.kf-edit.narrow .kf-input { width: 3.4em; text-align: center; padding: 2px 2px; }
+.kf-error { color: var(--danger); font-size: 10.5px; text-align: right; max-width: 180px; }
+.kf-pair { display: inline-flex; align-items: center; gap: 2px; }
+.kf-sep { color: var(--text-3); font-weight: 700; }
+.kf-unit { font-size: 11.5px; color: var(--text-3); }
+.kf-select { text-align: right; text-align-last: right; padding-right: 2px; }
+
+/* ---------- contacts ---------- */
+
+.contact-row { padding: 8px 0; border-bottom: 1px solid var(--surface-2); }
+.contact-row:last-of-type { border-bottom: 0; padding-bottom: 0; }
+/* Name line: avatar, name + role, and a compact action cluster. */
+.contact-head { display: flex; gap: 8px; align-items: center; }
+.contact-avatar {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: grid;
+  place-items: center; background: var(--accent-soft); color: var(--accent);
+  font-weight: 800; font-size: 11px;
+}
+.contact-identity { flex: 1 1 auto; min-width: 0; }
+.contact-name { display: block; font-size: 13.5px; line-height: 1.2; overflow-wrap: anywhere; }
+.contact-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.contact-badges .badge { font-size: 9.5px; padding: 1px 5px; }
+/* Four 24px icons instead of four 34px buttons: the details line below needs the width more
+   than the buttons need the size. */
+.contact-actions { display: flex; gap: 2px; flex: 0 0 auto; }
+.contact-actions .icon-btn { width: 24px; height: 24px; min-height: 24px; font-size: 12px; padding: 0; }
+/* Details at full card width, indented to the name. */
+.contact-body { margin: 4px 0 0 36px; display: grid; gap: 3px; }
+.contact-company { line-height: 1.25; }
+.contact-phone, .contact-email { margin: 0; }
+.inline-email, .inline-phone {
+  width: 100%; max-width: none; padding: 2px 6px; min-height: 24px; font-size: 12.5px;
+  border-color: transparent; background: var(--surface-2);
+}
+.inline-phone { font-variant-numeric: tabular-nums; }
+.inline-email:hover, .inline-email:focus, .inline-phone:hover, .inline-phone:focus {
+  border-color: var(--border-strong); background: var(--surface);
+}
+.contact-prov { margin-top: 4px; margin-left: 36px; }
+
+/* ---------- deal analysis ---------- */
+/* Figure sizes are deliberately restrained. These panels carry four to six numbers each,
+   and at 22-30px they read as a dashboard headline rather than a set of facts to compare —
+   the eye lands on whichever is biggest instead of the one that matters. Weight and colour
+   still separate the MAO from its inputs. */
+
+/* Four across when there is room, two-up when there is not — never three, which would leave
+   the fourth metric orphaned on its own row.
+   Measured against the card rather than the viewport, because what decides it is the width
+   of this column, and that changes when the script drawer opens — something no media query
+   can see. */
+.deal-card { container-type: inline-size; }
+/* Six terms now that closing and carrying costs are explicit (D-040), and they have to read
+   as one strip of like things rather than a full row plus an orphaned pair. Column counts are
+   all factors of six for that reason: 6, 3, then 2 — every break leaves even rows. The type
+   and the gaps come down to buy the room rather than the card growing. */
+.deal-metrics {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px 6px;
+  padding-bottom: 10px;
+}
+@container (max-width: 700px) {
+  .deal-metrics { grid-template-columns: repeat(3, 1fr); }
+}
+/* Three across holds down to roughly a 300px card — about 95px a column, which still fits
+   "$285,000" at this size. Two only below that, where three would start clipping. */
+@container (max-width: 300px) {
+  .deal-metrics { grid-template-columns: repeat(2, 1fr); }
+}
+.deal-metric { text-align: center; min-width: 0; }
+.metric-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 2px;
+}
+.metric-value {
+  display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+  color: var(--text); border: 1px solid transparent; background: none; padding: 1px 3px;
+  border-radius: var(--radius); width: 100%; text-align: center; font-family: inherit;
+}
+.metric-value.editable { cursor: text; }
+.metric-value.editable:hover { border-color: var(--border-strong); background: var(--surface-2); }
+/* A placeholder is not a number — it must not shout like one. */
+.metric-value .muted { font-size: 11.5px; font-weight: 600; line-height: 1.3; display: block; }
+.metric-input {
+  font-size: 15px; font-weight: 800; text-align: center; padding: 1px 3px; height: 26px;
+}
+.metric-hint { margin-top: 1px; line-height: 1.25; font-size: 10.5px; }
+
+.mao-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  flex-wrap: wrap; margin-top: 12px; padding: 12px 14px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.mao-formula { min-width: 0; }
+.mao-formula-symbolic { font-size: 11.5px; color: var(--text-2); font-weight: 600; }
+.mao-formula-worked {
+  font-family: var(--mono); font-size: 12px; margin-top: 3px; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.mao-arrow { color: var(--text-3); }
+.mao-result { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.mao-result-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ok);
+}
+.mao-result strong { font-size: 20px; font-weight: 800; color: var(--ok); letter-spacing: -0.01em; }
+.mao-result.negative .mao-result-label, .mao-result.negative strong { color: var(--danger); }
+.mao-results { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.om-result { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
+.om-result-label {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-2);
+}
+.om-value {
+  font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--text);
+  background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit;
+}
+.om-value.editable:hover { text-decoration: underline dotted; }
+.om-input { width: 110px; }
+.om-meta { font-size: 10.5px; }
+
+/* ---------- sliders ---------- */
+
+.slider-block { margin-top: 4px; }
+.wk-slider {
+  /* The UA default margin on a range input is 2px a side, which pushed the track 4px past
+     its card once the repair slider moved into the narrower right column. */
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px; padding: 0; margin: 0;
+  border: 0; border-radius: 999px; background: var(--surface-2);
+  background-image: linear-gradient(var(--amber), var(--amber));
+  background-size: var(--fill, 50%) 100%; background-repeat: no-repeat;
+}
+.wk-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--amber); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(20, 33, 46, 0.35);
+  cursor: pointer;
+}
+.wk-slider::-moz-range-thumb {
+  width: 18px; height: 18px; border-radius: 50%; background: var(--amber);
+  border: 2px solid #fff; box-shadow: 0 1px 3px rgba(20, 33, 46, 0.35); cursor: pointer;
+}
+.slider-scale {
+  display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3);
+  margin-top: 5px;
+}
+
+/* ---------- comps ---------- */
+
+table.data.comps-table th, table.data.comps-table td { padding: 6px 8px; font-size: 12.5px; }
+.comp-links { white-space: nowrap; }
+.comp-links a { margin-left: 6px; text-decoration: none; font-size: 14px; }
+.comps-actions { margin-top: 10px; }
+.basis-tag { font-size: 11px; font-weight: 700; }
+
+/* ---------- repair estimate ---------- */
+
+.rate-anchors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.rate-anchor {
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  padding: 7px 6px; display: flex; flex-direction: column; gap: 1px; align-items: center;
+  font: inherit; color: var(--text-2);
+}
+.rate-anchor.active { border-color: var(--amber-strong); background: var(--amber-soft); color: var(--amber-ink); }
+.rate-anchor-amount { font-size: 15px; font-weight: 800; color: var(--text); }
+.rate-anchor.active .rate-anchor-amount { color: var(--amber-ink); }
+.rate-anchor-label { font-size: 11px; font-weight: 700; }
+.rate-anchor-rate { font-size: 10.5px; color: var(--text-3); }
+
+.rate-track-wrap { position: relative; padding-top: 4px; }
+.rate-recommended-mark {
+  position: absolute; top: 0; width: 2px; height: 16px; background: var(--accent);
+  transform: translateX(-1px); border-radius: 1px;
+}
+
+.repair-recommendation {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-top: 12px; font-size: 12.5px; color: var(--text-2);
+}
+
+/* sqft × rate = total, on one line, in a box that hugs it.
+   The total used to wrap to a second line, which left the "=" pointing at nothing and a
+   band of empty space beside it. `fit-content` keeps the panel the width of the equation
+   instead of the width of the card, so there is no empty space inside it at any column
+   width — and the row still shrinks its own labels rather than wrapping when space runs
+   genuinely short. */
+.repair-total {
+  display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+  width: fit-content; max-width: 100%;
+  margin-top: 12px; padding: 10px 14px; background: var(--surface-2);
+  border-radius: var(--radius-lg);
+}
+.repair-part {
+  display: flex; flex-direction: column; line-height: 1.25; min-width: 0;
+  flex: 0 1 auto;
+}
+.repair-part .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repair-part strong { white-space: nowrap; }
+.repair-op { color: var(--text-3); font-weight: 700; flex: 0 0 auto; }
+/* The answer never gives up space to the inputs on its left. */
+.repair-total-value { flex: 0 0 auto; }
+.repair-total-value strong { font-size: 16px; color: var(--ok); font-weight: 800; }
+
+/* ---------- upgrade needs ---------- */
+
+.upgrade-body { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.severity-dial { flex: 0 0 auto; width: 132px; text-align: center; }
+.severity-dial svg { width: 116px; height: 116px; }
+.dial-track { fill: none; stroke: var(--surface-2); stroke-width: 11; }
+.dial-fill {
+  fill: none; stroke: var(--amber); stroke-width: 11; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 60px 60px;
+  transition: stroke-dasharray 0.25s ease;
+}
+.severity-dial.band-VERY_LIGHT .dial-fill { stroke: var(--ok); }
+.severity-dial.band-LIGHT .dial-fill { stroke: #4f9d6b; }
+.severity-dial.band-MODERATE .dial-fill { stroke: var(--amber); }
+.severity-dial.band-HEAVY .dial-fill { stroke: var(--amber-strong); }
+.severity-dial.band-VERY_HEAVY .dial-fill { stroke: var(--danger); }
+/* Nothing marked: no arc, no band lit, and the caption reads "Not assessed". */
+.severity-dial.band-NONE .dial-fill { stroke: var(--surface-2); }
+.severity-dial.band-NONE .dial-score { fill: var(--text-3); }
+.dial-score { font-size: 23px; font-weight: 800; fill: var(--text); }
+.dial-outof { font-size: 12px; fill: var(--text-3); }
+.severity-caption { display: flex; flex-direction: column; gap: 1px; margin-top: 2px; }
+.severity-caption strong { font-size: 14px; }
+.severity-rate { color: var(--accent); font-weight: 700; }
+/* The five bands as a compact ladder, so the operator can see which way the profile is
+   moving without reading the number. */
+.severity-scale {
+  list-style: none; margin: 8px 0 0; padding: 0; display: flex; gap: 3px;
+  font-size: 0; justify-content: center;
+}
+.severity-scale li {
+  width: 18px; height: 5px; border-radius: 3px; background: var(--surface-2);
+  text-indent: -9999px; overflow: hidden;
+}
+.severity-scale li.active { background: var(--amber-strong); }
+.severity-dial.band-VERY_LIGHT .severity-scale li.active,
+.severity-dial.band-LIGHT .severity-scale li.active { background: var(--ok); }
+.severity-dial.band-VERY_HEAVY .severity-scale li.active { background: var(--danger); }
+
+.upgrade-columns { flex: 1 1 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.upgrade-list { list-style: none; margin: 0; padding: 0; }
+.upgrade-item { padding: 2px 0; }
+.upgrade-item label {
+  display: flex; align-items: center; gap: 7px; font-weight: 500; font-size: 13px;
+  color: var(--text-2); margin: 0; cursor: pointer;
+}
+.upgrade-item input[type='checkbox'] { width: auto; margin: 0; accent-color: var(--accent); }
+.upgrade-item.checked label { color: var(--text); font-weight: 600; }
+.upgrade-source { display: block; margin-left: 22px; font-size: 10.5px; }
+
+/* ---------- tasks ---------- */
+
+.next-action {
+  border: 1px solid var(--amber-strong); background: var(--amber-soft);
+  border-radius: var(--radius-lg); padding: 11px 12px;
+}
+.next-action.overdue { border-color: var(--danger); background: var(--danger-soft); }
+.next-action.empty-next { border-color: var(--border-strong); background: var(--surface-2); text-align: center; }
+.next-action-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.next-action-icon { color: var(--amber-ink); }
+.next-action-meta { margin-top: 5px; color: var(--text-2); }
+.next-action-buttons { margin-top: 9px; }
+
+.task-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.task-list li {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 7px 0; border-bottom: 1px solid var(--surface-2);
+}
+.task-list li.overdue .task-due { color: var(--danger); font-weight: 700; }
+.task-label {
+  flex: 1 1 auto; min-width: 0; font-weight: 500; font-size: 13px; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis;
+}
+.task-due { white-space: nowrap; }
+/* The same control as a priority's ✓ on Today, because it does the same thing (D-094). */
+.task-done {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-2); font-size: 13px; line-height: 1; cursor: pointer;
+}
+.task-done:hover { border-color: var(--accent); color: var(--accent); }
+.task-viewall { margin-top: 10px; }
+
+/* ---------- notes ---------- */
+
+.notes-autosave-hint { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.notes-area { min-height: 180px; line-height: 1.5; }
+.notes-card.expanded .notes-area { min-height: 460px; }
+.save-status { white-space: nowrap; }
+.save-status.saved { color: var(--ok); }
+.save-status.error { color: var(--danger); font-weight: 700; }
+
+/* ---------- previous / next ---------- */
+
+.workspace-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-top: 16px; padding: 12px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.workspace-nav-context { text-align: center; flex: 1 1 220px; }
+
+/* ---------- call drawer additions ---------- */
+
+.drawer-live {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0;
+  padding: 8px 10px; border-radius: var(--radius); background: var(--ok-soft);
+  border: 1px solid #bfe0cd; font-size: 12px; font-weight: 600; color: var(--ok);
+}
+.drawer-live .btn { margin-left: auto; }
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(29, 111, 66, 0.18);
+}
+.drawer-idle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.drawer-idle .btn { margin-left: auto; }
+.drawer-rail.live { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+
+.call-notes { margin-top: 14px; border-top: 2px solid var(--border); padding-top: 10px; }
+.call-notes h3 { display: flex; align-items: baseline; gap: 6px; }
+.call-notes h3 .muted { font-weight: 500; text-transform: none; }
+.call-notes-area { min-height: 130px; line-height: 1.5; }
+.call-notes-readonly {
+  white-space: pre-wrap; font-family: var(--font); font-size: 12.5px; margin: 0;
+  background: var(--surface-2); border-radius: var(--radius); padding: 8px 10px;
+}
+
+/* ---------- end-call dialog ---------- */
+
+.outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.outcome-option {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 8px 10px;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  font-weight: 400; cursor: pointer;
+}
+.outcome-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+.outcome-option input { width: auto; margin: 2px 0 0; accent-color: var(--accent); }
+.outcome-option span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.outcome-more { margin-top: 8px; }
+.outcome-more summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.call-summary-preview {
+  white-space: pre-wrap; font-family: var(--font); font-size: 12.5px; margin: 6px 0 0;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 8px 10px;
+}
+.recipient-option { justify-content: space-between; width: 100%; text-align: left; }
+
+/* ---------- responsive ---------- */
+
+/* Measured against the record pane, not the window, so opening the drawer is what decides
+   whether three columns still fit — because it is what actually takes the space. */
+/* `minmax(0, 1fr)` throughout, not `1fr` (D-085).
+   A `1fr` track has an implicit minimum of `auto`, so it grows to its content instead of to
+   its share of the container: at 390px the right column measured 370px wide while the track
+   inside it resolved to 570px, and the six-term metrics strip pushed the whole page sideways.
+   The container queries were firing correctly the whole time — the tracks simply ignored them
+   because nothing told them they were allowed to be narrower than their contents. */
+@container record (max-width: 950px) {
+  .deal-grid { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); }
+  .deal-col-right {
+    grid-column: 1 / -1; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start;
+  }
+  .deal-col-right .card { margin-bottom: 0; }
+}
+@container record (max-width: 640px) {
+  .deal-grid { grid-template-columns: minmax(0, 1fr); }
+  .deal-col-right { grid-template-columns: minmax(0, 1fr); }
+  .deal-col-right .card { margin-bottom: 14px; }
+}
+@media (max-width: 1100px) {
+  .outcome-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 760px) {
+  .workspace-page { padding: 10px; }
+  .wk-header-main { flex-direction: column; }
+  /* The photo and the address stack too, or the 168px photo and the address's own minimum
+     add up to more than a phone is wide and the page scrolls sideways. */
+  .wk-header-id { flex-direction: column; }
+  .wk-header-side { min-width: 0; max-width: none; }
+  .wk-cover { width: 100%; height: 150px; }
+  .wk-identity h1 { font-size: 21px; }
+  .deal-metrics { grid-template-columns: repeat(3, 1fr); }
+  .upgrade-columns { grid-template-columns: 1fr; }
+  .outcome-grid { grid-template-columns: 1fr; }
+  .workspace-nav { flex-direction: column; align-items: stretch; }
+}
+
+/* Portal lookup: one button for the chosen portal, with the switch fused to its right so
+   the pair reads as a single control rather than two unrelated widgets. */
+.portal-lookup { display: inline-flex; align-items: stretch; }
+.portal-lookup .btn.small { border-radius: var(--radius) 0 0 var(--radius); border-right: 0; }
+.portal-select {
+  width: auto; border-radius: 0 var(--radius) var(--radius) 0; padding: 4px 6px;
+  min-height: 28px; font-size: 12px; font-weight: 600; color: var(--text-2);
+  border: 1px solid var(--border-strong); background: var(--surface);
+}
+.portal-select:hover { background: var(--surface-2); color: var(--text); }
+
+/* A provisional ARV — the list price standing in until a valuation exists. Sized to sit under
+   the number without stretching the metric strip's column. */
+.arv-provisional { font-size: 9.5px; padding: 1px 6px; margin-top: 2px; align-self: flex-start; }
+
+/* In-call favourite resources — a compact, one-click strip inside the script drawer.
+   Deliberately NOT a .script-section: the drawer's script sections are a separate set the
+   call flow reasons about, and this shelf must not be counted among them. */
+.call-resources { border-top: 1px solid var(--border); margin: 6px 0 8px; }
+.call-resources > summary.call-resources-title {
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--text-2);
+  margin: 10px 0 4px;
+}
+.call-resources > summary::-webkit-details-marker { display: none; }
+.call-resources > summary::before { content: '▸'; font-size: 10px; color: var(--text-3); margin-right: 5px; }
+.call-resources[open] > summary::before { content: '▾'; }
+.call-resources > summary:hover { color: var(--accent); }
+.call-resource-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.call-resource {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+}
+.call-resource:hover { background: var(--accent-soft); border-color: var(--accent); }
+.call-resource-title { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.call-resource-meta { flex: 0 0 auto; text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* Disposition mode (D-080). The figures it needs live in the sticky summary above it. */
+.disposition-tab { display: flex; flex-direction: column; gap: 14px; }
+
+/* The decision, kept on screen (D-081).
+   Sticky under the top bar, below its z-index so it tucks beneath rather than over it. The
+   basis line under each figure is the point of the bar, not decoration: a number whose source
+   is not stated is a number nobody can defend to a buyer. */
+.wk-summary {
+  position: sticky; top: var(--topbar-h, 57px); z-index: 25;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px 18px; margin: 0 0 10px; padding: 9px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--dash-shadow);
+}
+.wk-sum-figure { display: flex; flex-direction: column; min-width: 0; }
+.wk-sum-label {
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--text-2);
+}
+.wk-sum-value { font-size: 19px; font-weight: 700; line-height: 1.15; }
+.wk-sum-basis {
+  font-size: 11px; color: var(--text-2); margin-top: 1px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* A provisional or absent figure still drives the offer, so it is stated, not whispered. */
+.wk-sum-basis.provisional { color: var(--danger); font-weight: 600; }
+
+/* Mode bar sits above its panels; the second row is visibly subordinate to the first. */
+.wk-mode-tabs { margin-top: -6px; }
+.wk-mode-tabs button { font-size: 12.5px; font-weight: 500; }
+
+/* Which repair figure the offer is built from (D-097). A quiet strip until the two figures
+   disagree, at which point it is the most important line on the card. */
+.repair-basis {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+  margin-top: 10px; padding: 8px 10px; border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.repair-basis-split { background: var(--warn-soft); }
+.repair-basis-line { flex: 1 1 auto; min-width: 0; }
+.repair-basis-other { flex: 1 1 100%; color: var(--warn); }
+.repair-basis .btn { margin-left: auto; }
+
+/* Contract & Closing (D-100). The alert list is the part that earns colour — a passed
+   due-diligence date is the most expensive fact on the screen. */
+.contract-alerts { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.contract-alert {
+  padding: 7px 10px; border-radius: var(--radius); font-size: 13px;
+  border-left: 3px solid var(--border-strong); background: var(--surface-2);
+}
+.contract-alert.tone-danger { border-left-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+.contract-alert.tone-warn { border-left-color: var(--amber-strong); background: var(--amber-soft); color: var(--amber-ink); }
+.contract-alert.tone-info { border-left-color: var(--info); background: var(--info-soft); color: var(--info); }
+.contract-card h3 { margin-top: 16px; font-size: 13px; }
+.contract-variance { display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 4px; }
+.contract-variance .tone-danger { color: var(--danger); }
+.contract-variance .tone-ok { color: var(--ok); }
+
+/* Property documents (D-101). A list of files, not a gallery — the title is the thing you
+   click, and everything else is provenance you read only when it matters. */
+.doc-attach input[type="file"] { font-size: 12.5px; max-width: 100%; }
+.doc-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.doc-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
+  align-items: start; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: var(--surface);
+}
+.doc-main { min-width: 0; }
+.doc-title {
+  border: 0; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: var(--accent); text-align: left; cursor: pointer;
+}
+.doc-title:hover { text-decoration: underline; }
+.doc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 3px; }
+.doc-notes { margin: 4px 0 0; color: var(--text-2); }
+.doc-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.doc-edit { grid-column: 1 / -1; margin-top: 6px; align-items: end; }
+@media (max-width: 640px) {
+  .doc-row { grid-template-columns: minmax(0, 1fr); }
+  .doc-actions { justify-content: flex-start; }
+}
+
+/* Motivation signals (D-102). Each row leads with what the signal is and how well it is
+   evidenced — the two things that decide whether it is worth saying on a call. */
+.signal-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.signal-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: var(--radius); background: var(--surface-2);
+}
+.signal-row.is-resolved { opacity: 0.7; }
+.signal-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-width: 0; }
+.signal-detail { flex: 1 1 100%; color: var(--text-2); line-height: 1.4; }
+.signal-add { margin-top: 10px; align-items: end; }
+.signal-resolved { margin-top: 10px; }
+.signal-resolved summary { cursor: pointer; }
+
+/* Which exit the offer is priced for (D-103). Sits under the multiplier because it is the
+   other thing that moves the whole number, and it is a choice, not a slider. */
+.exit-strategy {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  margin-top: 10px; padding: 8px 10px;
+  background: var(--surface-2); border-radius: var(--radius);
+}
+.exit-strategy select { width: auto; }
+
+/* The day an offer was made (D-105) — sits with the amount, because it is part of recording
+   the same fact and is wrong far more often than the amount is. */
+.om-date { display: inline-flex; align-items: center; gap: 4px; }
+.om-date input[type="date"] { width: auto; padding: 2px 4px; font-size: 12px; }
+
+/* --- Comp summary and inline classification (D-115) ---------------------------------- */
+.comp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+
+.comp-summary-value strong { font-size: 16px; }
+
+.comp-warnings { color: #8a5a00; margin-top: 2px; }
+
+.basis-pick { display: inline-flex; gap: 3px; }
+
+.basis-pick-btn {
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.basis-pick-btn:hover { border-color: var(--accent); color: var(--accent); }
+.basis-pick-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* The foreclosure clock (D-128) on the motivation card. */
+.foreclosure-clock { margin: 2px 0 12px; }
+.foreclosure-clock-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.foreclosure-clock-advice { margin: 6px 0 0; }
+
+/* Pre-foreclosure card (D-132) */
+.pre-foreclosure-card .tone-danger { color: var(--danger); font-weight: 600; }
+.pre-foreclosure-card h3 { margin: 0; }
+.pre-foreclosure-card .kf-row.pf-long { flex-direction: column; align-items: stretch; gap: 2px; }
+.pre-foreclosure-card .kf-row.pf-long dd { justify-content: flex-start; text-align: left; font-size: 13px; }
+
+/* Lead status bar (D-134): the state of the lead at a glance, above every workspace tab. */
+.lead-status-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px;
+  margin: 10px 0; padding: 12px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-left: 5px solid var(--border-strong); border-radius: var(--radius-lg);
+}
+.lead-status-bar.verdict-not_a_lead, .lead-status-bar.verdict-dead { border-left-color: var(--danger); background: var(--danger-soft); }
+.lead-status-bar.verdict-verify_first { border-left-color: var(--warn); }
+.lead-status-bar.verdict-workable { border-left-color: var(--ok); }
+.lsb-clock {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 108px; padding: 6px 12px; border-radius: var(--radius); background: var(--surface-2); text-align: center;
+}
+.lsb-clock.tone-dead { background: var(--danger); color: #fff; }
+.lsb-clock.tone-estimated { background: var(--warn-soft); color: var(--warn); }
+.lsb-clock.tone-reported { background: var(--info-soft); color: var(--info); }
+.lsb-big { font-size: 28px; font-weight: 800; line-height: 1.05; }
+.lsb-unit { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.lsb-sub { font-size: 11.5px; opacity: .85; }
+.lsb-verdict { flex: 1 1 260px; min-width: 0; }
+.lsb-verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lsb-stage { font-size: 13px; color: var(--text-2); }
+.lsb-reason { margin: 6px 0 2px; font-size: 13.5px; }
+.lsb-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.lead-status-bar .tone-danger { color: var(--danger); font-weight: 600; }
+@media (max-width: 640px) { .lsb-clock { min-width: 0; flex: 1 1 100%; } .lsb-actions { flex: 1 1 100%; } .lsb-actions .btn { width: 100%; } }

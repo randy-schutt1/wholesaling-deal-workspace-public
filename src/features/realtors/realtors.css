@@ -1,0 +1,449 @@
+/* ==========================================================================
+   Realtors — the agent relationship database.
+
+   A desktop split: the searchable agent list on the left, the selected agent's profile on
+   the right. That shape is the point of the screen — an operator working the phone moves
+   through twenty agents in a sitting, and a list→detail→back round trip on every one of them
+   is the difference between working the list and abandoning it.
+
+   Everything sits on the shared tokens in app/styles.css and reuses the `.pp-*` control
+   language established by Properties, so this reads as the same product rather than a second
+   design. Only the layout is new.
+   ========================================================================== */
+
+.realtors-page {
+  --rl-border: var(--dash-border);
+  --rl-radius: 10px;
+  padding: 20px 22px 28px;
+  max-width: 1720px;
+  width: 100%;
+  background: var(--dash-bg);
+  min-height: calc(100vh - var(--topbar-h, 57px));
+}
+
+.realtors-page .page-header { margin-bottom: 6px; }
+.realtors-page .page-header-titles h1 { font-size: 26px; letter-spacing: -0.02em; }
+.realtors-page .page-subtitle { font-size: 13.5px; }
+
+/* The List / Profile switch sits under the header actions, right-aligned, as a segmented
+   control — it changes the shape of the screen, not the data, so it is kept away from the
+   filters. */
+.rl-viewswitch-row { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+.rl-viewswitch {
+  display: inline-flex; border: 1px solid var(--rl-border); border-radius: 8px;
+  overflow: hidden; background: var(--surface); box-shadow: var(--dash-shadow);
+}
+.rl-viewswitch button {
+  display: inline-flex; align-items: center; gap: 7px; border: 0; background: var(--surface);
+  color: var(--text-2); padding: 0 16px; min-height: 38px; font: inherit; font-size: 13.5px;
+  font-weight: 600; cursor: pointer;
+}
+.rl-viewswitch button + button { border-left: 1px solid var(--rl-border); }
+.rl-viewswitch button:hover { background: var(--surface-2); color: var(--text); }
+.rl-viewswitch button[aria-pressed='true'] {
+  background: var(--amber-soft); color: var(--amber-ink);
+}
+
+/* ---------- split layout ---------- */
+.rl-split {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ---------- left: search / filters / list ---------- */
+.rl-panel {
+  background: var(--surface); border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius); box-shadow: var(--dash-shadow);
+  display: flex; flex-direction: column; overflow: hidden;
+  /* Sticky so an operator scrolling a long profile keeps the list — and their place in it —
+     on screen. Capped to the viewport so the list scrolls internally rather than pushing the
+     page taller than the profile beside it. */
+  position: sticky; top: 14px;
+  max-height: calc(100vh - var(--topbar-h, 57px) - 34px);
+}
+.rl-panel-head { padding: 14px 14px 10px; border-bottom: 1px solid var(--rl-border); }
+/* The search input's label is carried by its placeholder visually; the real <label> stays in
+   the DOM for assistive tech rather than being dropped. */
+.rl-panel-head .pp-field.rl-search > label {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.rl-filter-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px;
+}
+.rl-filter-grid .pp-field select { min-height: 36px; font-size: 12.5px; padding: 6px 26px 6px 9px; }
+.rl-filter-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 9px;
+}
+.rl-filter-foot .rl-filter-slot { flex: 1 1 auto; max-width: 168px; }
+
+.rl-list-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 14px; border-bottom: 1px solid var(--rl-border); background: var(--surface);
+}
+.rl-count { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.rl-count em { font-style: normal; color: var(--text-3); font-weight: 500; }
+.rl-sort { display: flex; align-items: center; gap: 6px; }
+.rl-sort label { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+.rl-sort select {
+  min-height: 30px; padding: 3px 26px 3px 8px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text);
+  appearance: none; width: auto; max-width: 150px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237b8794' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 6px center;
+}
+.rl-sort select:hover { border-color: var(--rl-border); background-color: var(--surface-2); }
+
+.rl-list { overflow-y: auto; flex: 1 1 auto; padding: 8px; min-height: 120px; }
+
+/* ---------- list row ---------- */
+.rl-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 14px;
+  align-items: center; gap: 11px; width: 100%; text-align: left;
+  padding: 10px 10px; border: 1px solid transparent; border-radius: 9px;
+  background: none; font: inherit; color: inherit; cursor: pointer;
+}
+.rl-row + .rl-row { margin-top: 2px; }
+.rl-row:hover { background: #f7f9fc; }
+.rl-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Selection is amber, matching the one-accent rule: this is the record the whole right-hand
+   pane is about, so it is the single most important thing on the left. */
+.rl-row[aria-current='true'] {
+  border-color: var(--amber-strong); background: #fffaf1;
+  box-shadow: 0 1px 2px rgba(160, 104, 6, 0.12);
+}
+
+.rl-avatar {
+  width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.01em;
+}
+.rl-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rl-avatar.lg { width: 62px; height: 62px; font-size: 19px; }
+
+.rl-row-text { min-width: 0; }
+.rl-row-name {
+  display: block; font-size: 14px; font-weight: 700; line-height: 1.35; color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rl-row-sub {
+  display: block; font-size: 11.5px; line-height: 1.42; color: var(--text-3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rl-row-badges {
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto;
+}
+.rl-row-chevron { color: var(--text-3); display: flex; }
+
+/* ---------- badges ---------- */
+.rl-badge {
+  display: inline-flex; align-items: center; border-radius: 5px; padding: 2px 8px;
+  font-size: 11px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.rl-badge.tone-blue { background: var(--tone-blue-soft); color: var(--tone-blue); }
+.rl-badge.tone-amber { background: var(--tone-amber-soft); color: var(--tone-amber); }
+.rl-badge.tone-green { background: var(--tone-green-soft); color: var(--tone-green); }
+.rl-badge.tone-purple { background: var(--tone-purple-soft); color: var(--tone-purple); }
+.rl-badge.tone-slate { background: var(--tone-slate-soft); color: var(--tone-slate); }
+.rl-badge.tone-red { background: var(--tone-red-soft); color: var(--tone-red); }
+
+/* ---------- right: profile ---------- */
+.rl-profile { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.rl-card {
+  background: var(--surface); border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius); box-shadow: var(--dash-shadow); padding: 15px 17px;
+  min-width: 0;
+}
+.rl-card > h3 {
+  font-size: 14.5px; font-weight: 700; margin: 0 0 12px; color: var(--text);
+  letter-spacing: -0.005em;
+}
+.rl-card-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.rl-card-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.rl-card-head .rl-card-note { font-size: 11.5px; color: var(--text-3); }
+
+/* Profile header ------------------------------------------------------- */
+.rl-profile-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  flex-wrap: wrap;
+}
+.rl-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.rl-identity h2 {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  font-size: 21px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em;
+}
+.rl-identity-markets { font-size: 13px; color: var(--text-2); margin: 0; }
+.rl-profile-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* Edit Realtor is the one amber control on the profile: it is the action that changes the
+   record, and everything else either reads it or starts a conversation. */
+.rl-profile-actions .pp-btn.edit {
+  border-color: var(--amber-strong); color: var(--amber-ink); background: var(--surface);
+}
+.rl-profile-actions .pp-btn.edit:hover { background: var(--amber-soft); }
+
+/* Contact + metric card strips ------------------------------------------ */
+.rl-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.rl-tile {
+  display: flex; align-items: center; gap: 11px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius); box-shadow: var(--dash-shadow); padding: 12px 14px;
+  text-align: left; font: inherit; color: inherit; text-decoration: none;
+}
+a.rl-tile:hover, button.rl-tile:hover { border-color: var(--border-strong); background: #fbfcfd; }
+button.rl-tile { cursor: pointer; width: 100%; }
+.rl-tile-icon {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.rl-tile-icon.tone-green { background: var(--tone-green-soft); color: var(--tone-green); }
+.rl-tile-icon.tone-amber { background: var(--tone-amber-soft); color: var(--tone-amber); }
+.rl-tile-icon.tone-purple { background: var(--tone-purple-soft); color: var(--tone-purple); }
+.rl-tile-icon.tone-slate { background: var(--tone-slate-soft); color: var(--tone-slate); }
+.rl-tile-text { min-width: 0; }
+.rl-tile-label {
+  display: block; font-size: 11px; color: var(--text-3); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rl-tile-value {
+  display: block; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rl-tile-value.big { font-size: 17px; }
+.rl-tile-value.ok { color: var(--tone-green); }
+.rl-tile-value.warn { color: var(--tone-amber); }
+.rl-tile-value.unknown { color: var(--text-3); font-weight: 600; }
+.rl-tile-hint {
+  display: block; font-size: 10.5px; color: var(--text-3); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+a.rl-tile .rl-tile-value { color: var(--accent); }
+
+/* Detail card rows ------------------------------------------------------ */
+.rl-defs { display: flex; flex-direction: column; }
+.rl-def {
+  display: grid; grid-template-columns: minmax(96px, auto) minmax(0, 1fr);
+  gap: 10px 14px; align-items: baseline; padding: 6px 0;
+  border-bottom: 1px solid #f0f3f6; font-size: 12.5px;
+}
+.rl-def:last-child { border-bottom: 0; }
+.rl-def dt { color: var(--text-2); font-weight: 500; }
+.rl-def dd { margin: 0; text-align: right; color: var(--text); font-weight: 500; overflow-wrap: anywhere; }
+.rl-def dd.unknown { color: var(--text-3); font-weight: 400; }
+.rl-def dd.yes { color: var(--tone-green); font-weight: 600; }
+.rl-def dd.no { color: var(--tone-red); font-weight: 600; }
+.rl-def dd a { color: var(--accent); font-weight: 600; }
+
+.rl-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+
+/* Activity feed --------------------------------------------------------- */
+.rl-activity { display: flex; flex-direction: column; gap: 12px; max-height: 260px; overflow-y: auto; }
+.rl-activity-item { display: flex; gap: 10px; align-items: flex-start; }
+.rl-activity-icon {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; margin-top: 1px;
+}
+.rl-activity-body { min-width: 0; font-size: 12.5px; }
+.rl-activity-when { display: block; color: var(--text-3); font-size: 11.5px; line-height: 1.45; }
+.rl-activity-what { display: block; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+.rl-activity-who { display: block; color: var(--text-3); font-size: 11px; }
+.rl-activity-prop {
+  border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px;
+  color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Related properties table ---------------------------------------------- */
+.rl-related-scroll { overflow-x: auto; margin: 0 -3px; }
+table.rl-related { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+table.rl-related th {
+  text-align: left; font-size: 11px; font-weight: 600; color: var(--text-3);
+  padding: 0 8px 8px; white-space: nowrap; border-bottom: 1px solid var(--rl-border);
+}
+table.rl-related td { padding: 9px 8px; border-bottom: 1px solid #f0f3f6; vertical-align: middle; }
+table.rl-related tbody tr:last-child td { border-bottom: 0; }
+.rl-related-address {
+  border: 0; background: none; padding: 0; font: inherit; text-align: left; cursor: pointer;
+  color: var(--text);
+}
+.rl-related-address strong {
+  display: block; font-size: 12.5px; font-weight: 600; line-height: 1.35;
+}
+.rl-related-address small { display: block; font-size: 11px; color: var(--text-3); }
+.rl-related-address:hover strong { color: var(--accent); text-decoration: underline; }
+.rl-related-fee { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.rl-related-action {
+  border-radius: 5px; padding: 3px 9px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent; background: none; font-family: inherit; cursor: pointer;
+}
+.rl-related-action.send { border-color: #f0cd97; background: var(--amber-soft); color: var(--amber-ink); }
+.rl-related-action.send:hover { background: #fbe6c4; }
+.rl-related-action.done { background: var(--tone-green-soft); color: var(--tone-green); cursor: default; }
+.rl-related-action.update { background: var(--amber); border-color: var(--amber); color: #3d2600; }
+.rl-related-action.update:hover { background: var(--amber-strong); color: #fff; }
+
+/* Notes ----------------------------------------------------------------- */
+.rl-notes-area {
+  width: 100%; min-height: 150px; resize: vertical; line-height: 1.55; font-size: 12.5px;
+  border: 1px solid transparent; border-radius: 8px; padding: 8px; background: transparent;
+  color: var(--text); font-family: inherit;
+}
+.rl-notes-area:hover { border-color: var(--rl-border); }
+.rl-notes-area:focus { border-color: var(--accent); background: var(--surface); outline: none; }
+.rl-notes-foot { display: flex; justify-content: flex-end; margin-top: 6px; }
+
+/* Bottom walk bar ------------------------------------------------------- */
+.rl-walk {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; background: var(--surface); border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius); box-shadow: var(--dash-shadow); padding: 11px 15px;
+}
+.rl-walk-count { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rl-walk-context { display: block; font-size: 11.5px; color: var(--text-3); }
+
+/* Empty / loading -------------------------------------------------------- */
+.rl-empty { text-align: center; padding: 46px 20px; }
+.rl-empty h3 { font-size: 16px; margin: 0 0 5px; }
+.rl-empty p { font-size: 13px; color: var(--text-3); margin: 0 auto 16px; max-width: 420px; }
+.rl-list-empty { padding: 26px 16px; text-align: center; color: var(--text-3); font-size: 12.5px; }
+.rl-loading { padding: 40px; text-align: center; color: var(--text-3); font-size: 13px; }
+
+/* ---------- list (table) view mode ---------- */
+.rl-table-card {
+  background: var(--surface); border: 1px solid var(--rl-border);
+  border-radius: var(--rl-radius); box-shadow: var(--dash-shadow); overflow: hidden;
+}
+.rl-table-scroll { overflow-x: auto; }
+table.rl-table { border-collapse: collapse; width: 100%; }
+table.rl-table thead th {
+  text-align: left; font-size: 11.5px; font-weight: 600; color: var(--text-3);
+  padding: 11px 12px; background: var(--surface); border-bottom: 1px solid var(--rl-border);
+  white-space: nowrap;
+}
+table.rl-table tbody td {
+  padding: 9px 12px; border-bottom: 1px solid #eef1f5; font-size: 13px; vertical-align: middle;
+}
+table.rl-table tbody tr:last-child td { border-bottom: 0; }
+table.rl-table tbody tr { cursor: pointer; }
+table.rl-table tbody tr:hover td { background: #f7f9fc; }
+table.rl-table .rl-avatar { width: 30px; height: 30px; font-size: 11px; }
+.rl-table-name { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+/* ---------- form drawer ---------- */
+.rl-form-section { border-bottom: 1px solid var(--rl-border); padding: 4px 0 14px; }
+.rl-form-section:last-child { border-bottom: 0; }
+.rl-form-section > h3 {
+  font-size: 13px; font-weight: 700; margin: 14px 0 10px; color: var(--text);
+}
+.rl-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 13px; }
+.rl-form-grid .rl-span-2 { grid-column: 1 / -1; }
+.rl-form-grid label {
+  display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin: 0 0 5px;
+}
+.rl-form-grid input,
+.rl-form-grid select,
+.rl-form-grid textarea {
+  width: 100%; min-height: 38px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+  border: 1px solid var(--rl-border); border-radius: 8px; background: var(--surface);
+  color: var(--text);
+}
+.rl-form-grid textarea { min-height: 74px; resize: vertical; line-height: 1.5; }
+.rl-form-hint { font-size: 11.5px; color: var(--text-3); margin: 4px 0 0; }
+
+/* Multi-select chip groups: agent types, specialties, markets, property types. */
+.rl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rl-chip {
+  display: inline-flex; align-items: center; border: 1px solid var(--rl-border);
+  border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600;
+  color: var(--text-2); cursor: pointer; background: var(--surface);
+}
+.rl-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.rl-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rl-chip.on { background: var(--amber-soft); border-color: var(--amber-strong); color: var(--amber-ink); }
+.rl-chip:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Tri-state preference rows in the edit drawer. */
+.rl-tri { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; }
+.rl-tri-label { font-size: 12.5px; color: var(--text-2); }
+.rl-tri-group { display: inline-flex; border: 1px solid var(--rl-border); border-radius: 7px; overflow: hidden; }
+.rl-tri-group button {
+  border: 0; background: var(--surface); color: var(--text-3); padding: 4px 11px;
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer; min-height: 28px;
+}
+.rl-tri-group button + button { border-left: 1px solid var(--rl-border); }
+.rl-tri-group button:hover { background: var(--surface-2); }
+.rl-tri-group button[aria-pressed='true'].yes { background: var(--tone-green-soft); color: var(--tone-green); }
+.rl-tri-group button[aria-pressed='true'].no { background: var(--tone-red-soft); color: var(--tone-red); }
+.rl-tri-group button[aria-pressed='true'].unknown { background: var(--surface-2); color: var(--text-2); }
+
+/* ---------- property workspace: the agents on this deal ---------- */
+.rl-property-card .rl-property-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid #f0f3f6;
+}
+.rl-property-card .rl-property-row:last-child { border-bottom: 0; }
+.rl-property-row-text { min-width: 0; flex: 1 1 auto; }
+.rl-property-row-name {
+  border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 600;
+  color: var(--text); text-align: left; cursor: pointer;
+}
+.rl-property-row-name:hover { color: var(--accent); text-decoration: underline; }
+.rl-property-row-sub { display: block; font-size: 11.5px; color: var(--text-3); }
+
+/* ==========================================================================
+   Responsive — desktop density is preserved as long as possible.
+   ========================================================================== */
+
+/* Laptop: the four-up strips relax to two-up and the three detail cards go two-up before
+   the split itself gives, because losing the split is what costs the operator time. */
+@media (max-width: 1400px) {
+  .rl-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rl-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rl-split { grid-template-columns: minmax(290px, 350px) minmax(0, 1fr); }
+}
+@media (max-width: 1180px) {
+  .realtors-page { padding: 18px 14px 24px; }
+  .rl-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .rl-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* The toggle that reopens the collapsed list exists only below the split's breakpoint.
+   Declared BEFORE the media query that shows it: both selectors have the same specificity, so
+   whichever comes last wins — with this rule underneath, the toggle stayed hidden at every
+   width while the list was hidden too, and the list became unreachable. */
+.rl-mobile-bar { display: none; }
+
+/* Tablet and below: the two panes stop fitting side by side legibly, so the list collapses
+   to a header the operator opens on demand and the profile takes the full width. The list is
+   not squeezed into an unreadable column — it is put away. */
+@media (max-width: 980px) {
+  .rl-split { grid-template-columns: minmax(0, 1fr); }
+  .rl-panel { position: static; max-height: none; }
+  .rl-split.collapsed .rl-panel { display: none; }
+  .rl-list { max-height: 60vh; }
+  .rl-mobile-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .realtors-page { padding: 14px 10px 20px; }
+  .rl-strip { grid-template-columns: minmax(0, 1fr); }
+  .rl-filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .rl-profile-head { flex-direction: column; align-items: stretch; }
+  .rl-profile-actions .pp-btn { flex: 1 1 auto; }
+  .rl-def { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .rl-def dd { text-align: left; }
+  .rl-walk { justify-content: center; }
+}

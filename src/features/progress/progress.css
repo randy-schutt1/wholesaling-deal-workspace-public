@@ -1,0 +1,73 @@
+.progress-panel{background:linear-gradient(120deg,#f3fbf9,#fff 65%);border:1px solid #c8e4df;border-radius:18px;padding:26px;margin:0 0 24px;color:#183d39;box-shadow:0 4px 18px #164e4505}
+.progress-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.progress-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#387b70}
+.progress-heading h2{font-size:25px;margin:5px 0}
+.progress-heading p{font-size:12px;color:#627871;margin:6px 0}
+.progress-toggle{display:flex;padding:4px;border:1px solid #c8e4df;border-radius:12px;background:#fff}
+.progress-toggle button{border:0;background:transparent;border-radius:8px;padding:9px 18px;cursor:pointer;color:#4b6660;font-weight:600}
+.progress-toggle button[aria-pressed=true]{background:#16685d;color:white}
+.progress-layout{display:grid;grid-template-columns:1.1fr 1fr;gap:36px}
+.progress-goals{display:grid;gap:12px}
+.progress-goal{border:1px solid #d8e9e4;background:white;border-radius:12px;padding:14px;text-align:left;color:inherit;cursor:pointer}
+.progress-goal>span{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.progress-goal strong{font-size:25px}
+.progress-goal strong small{font-size:14px;color:#617d74}
+.progress-panel progress{display:block;width:100%;height:8px;margin:12px 0 8px;border:0;border-radius:8px;overflow:hidden;accent-color:#188575;background:#e5efec}
+.progress-panel progress::-webkit-progress-bar{background:#e5efec}
+.progress-panel progress::-webkit-progress-value{background:#188575}
+.progress-panel progress::-moz-progress-bar{background:#188575}
+.progress-goal>small{color:#52786c}
+.progress-goal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.progress-points>strong{display:block;font-size:52px;line-height:1.2;margin-top:10px;font-variant-numeric:tabular-nums}
+.progress-point-rules{display:grid;gap:6px;font-size:12px;margin-top:16px}
+.progress-point-rules span{display:flex;justify-content:space-between}
+.progress-streak{display:flex;justify-content:space-between;gap:10px;background:#e4f3ed;border-radius:10px;padding:12px 15px;margin-top:16px;font-size:13px}
+.progress-streak b{font-size:19px}
+.progress-win{background:#16685d;color:white;border-radius:9px;padding:12px;font-size:13px;animation:win-appear .4s ease-out}
+.progress-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.progress-badges span{font-size:10px;border:1px solid #d7e2de;border-radius:20px;padding:5px 8px;color:#778880;background:#f9fbfa}
+.progress-badges .earned{color:#176252;background:#def0e9;border-color:#a3d7c5}
+.offer-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekday{text-align:center;font-size:11px;color:#748780;padding:8px 0}
+.offer-day{min-height:51px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:7px;border:1px solid #00000008;border-radius:8px;cursor:pointer}
+.offer-day span{font-size:10px}
+.offer-day b{align-self:flex-end;font-size:14px}
+.offer-day.today{outline:2px solid #398979;outline-offset:1px}
+.offer-day[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.offer-day:disabled{opacity:.35;cursor:default}
+.teal-0{background:#edf1ef;color:#65736b}
+.teal-1{background:#d8f1eb;color:#215b50}
+.teal-2{background:#a6dfd1;color:#1c554a}
+.teal-3{background:#64bba7;color:#103f35}
+.teal-4{background:#2c8b79;color:white}
+.teal-5{background:#115d50;color:white}
+.calendar-legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;margin-top:12px;color:#697d72}
+.calendar-legend i{height:12px;width:12px;border-radius:3px}
+.calendar-legend span{margin:0 5px}
+.progress-funnel{display:grid;grid-template-columns:repeat(6,1fr);margin:24px 0 12px;border-top:1px solid #d9e7e0;padding-top:18px;gap:8px}
+.progress-funnel button{border:0;background:transparent;text-align:left;color:inherit;cursor:pointer;border-radius:8px;padding:8px}
+.progress-funnel button:hover,.progress-funnel button[aria-pressed=true]{background:#e6f2ed}
+.progress-funnel b{display:block;font-size:23px}
+.progress-funnel span,.progress-funnel small{display:block;font-size:11px;margin-top:3px}
+.progress-funnel small{color:#76887d;font-size:10px}
+.progress-activity summary{cursor:pointer;font-size:12px;font-weight:600}
+.progress-activity-scroll{max-height:220px;overflow:auto}
+.progress-activity-row{display:flex;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #e5ede7;font-size:11px}
+.progress-activity-row a{flex:1;color:#246e5e}
+.progress-activity-row>span{color:#728379;white-space:nowrap}
+.deal-milestones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.deal-milestones .small{color:#537d6c}
+@keyframes win-appear{from{transform:translateY(4px);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.progress-win{animation:none}}
+@media(max-width:800px){.progress-layout{grid-template-columns:1fr;gap:20px}
+.progress-panel{padding:18px}
+.progress-heading{align-items:flex-start;flex-direction:column}
+.progress-funnel{grid-template-columns:repeat(3,1fr)}
+.progress-activity-row{flex-wrap:wrap}
+.progress-activity-row a{flex-basis:100%}}
+@media(max-width:400px){.offer-calendar-grid{gap:3px}
+.offer-day{padding:5px;min-height:45px}
+.progress-heading h2{font-size:22px}}
+
+/* Link out to the measurement layer; sits beside the Goals/Points toggle. */
+.progress-analytics-link { align-self: center; white-space: nowrap; }

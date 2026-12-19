@@ -1,0 +1,230 @@
+/* Deliberately the workspace's own palette and type, so the popup reads as part of WDW. */
+:root {
+  --ink: #16202b;
+  --muted: #5b6b7c;
+  --line: #d8e0e8;
+  --accent: #16588e;
+  --accent-hover: #124a78;
+  --ok: #1d7a4c;
+  --warn: #8a5a00;
+  --bad: #9c2a2a;
+  --soft: #f4f7fa;
+}
+
+* { box-sizing: border-box; }
+
+/* `hidden` must win over any `display` below — .ppl-fields and .search-box set grid. */
+[hidden] { display: none !important; }
+
+body {
+  width: 336px;
+  margin: 0;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mark {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+
+.title { font-weight: 600; }
+
+main { padding: 12px; min-height: 96px; }
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--soft);
+}
+
+h1 { font-size: 14px; margin: 0 0 2px; line-height: 1.3; }
+p { margin: 0 0 8px; }
+p:last-child { margin-bottom: 0; }
+
+.muted { color: var(--muted); font-size: 11px; }
+.status { color: var(--muted); }
+.locality { color: var(--muted); margin-bottom: 8px; }
+
+.price { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.price .none { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+.facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+
+.chip {
+  font-size: 11px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.chip.fsbo { border-color: #f0d9a8; background: #fdf4e3; color: var(--warn); }
+.chip.agent { border-color: #cfe0ee; background: #eef5fb; color: var(--accent); }
+
+.btn {
+  width: 100%;
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--accent-hover); }
+.btn[disabled] { opacity: 0.6; cursor: default; }
+
+.btn.secondary { background: #fff; color: var(--accent); }
+.btn.secondary:hover { background: var(--soft); }
+
+.btn + .btn { margin-top: 6px; }
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.banner {
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.banner.ok { background: #eaf6ef; color: var(--ok); }
+.banner.warn { background: #fdf4e3; color: var(--warn); }
+.banner.bad { background: #fbecec; color: var(--bad); font-weight: 500; }
+
+.detail { font-size: 11px; color: var(--muted); margin-top: 8px; }
+.detail code { font-size: 11px; }
+
+/* --- Comparable sales picker (D-115) ------------------------------------------------- */
+/* Wider only for the comps view: a list with a size, a distance, an age and a basis control
+   on every row does not fit the 336px a single-property preview wants. */
+body.wide { width: 440px; }
+
+.subject-picker { margin-bottom: 10px; }
+.subject-picker label { display: block; margin-bottom: 3px; }
+
+.subject-select {
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.comp-list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 8px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.comp-row { padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.comp-row:last-child { border-bottom: 0; }
+.comp-row.picked { background: #eef5fb; }
+.comp-row.unusable { opacity: 0.55; }
+
+.comp-head { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.comp-head input { margin: 0; }
+
+.comp-title { display: flex; flex: 1; justify-content: space-between; gap: 8px; }
+.comp-street { font-weight: 600; }
+.comp-price { font-weight: 700; white-space: nowrap; }
+
+.comp-facts { font-size: 11px; color: var(--muted); margin: 2px 0 0 22px; }
+.comp-flag { font-size: 11px; color: var(--warn); margin: 2px 0 0 22px; }
+
+.basis-row { display: flex; gap: 4px; margin: 6px 0 0 22px; }
+
+.basis-btn {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.basis-btn:hover { border-color: var(--accent); color: var(--accent); }
+.basis-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.comp-list + .btn { margin-top: 0; }
+
+/* D-150: who the contact is, and "Also a PPL lead". */
+fieldset.choice { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px 8px; margin: 0 0 10px; }
+fieldset.choice legend { font-weight: 600; font-size: 12px; padding: 0 4px; }
+fieldset.choice .radio { margin-right: 10px; white-space: nowrap; }
+fieldset.choice .check { font-weight: 600; }
+.ppl-fields { display: grid; gap: 6px; margin-top: 6px; }
+.ppl-fields select, .ppl-fields input { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; width: 100%; }
+.ppl-fields label.small { font-size: 12px; color: var(--muted); display: grid; gap: 2px; }
+.warn-text { color: var(--warn); }
+
+/* D-151: provider shorthand buttons. */
+.provider-row { display: flex; gap: 4px; }
+.provider-pill { flex: 1; position: relative; }
+.provider-pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.provider-pill span {
+  display: block; text-align: center; font-size: 12px; font-weight: 600; padding: 4px 0;
+  border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted);
+}
+.provider-pill input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.provider-pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* "Already in WDW?" (D-156) */
+.chip.record { border-color: #e3dcef; background: #f6f2fb; color: #5a3f86; }
+.match { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 0 0 10px; }
+.match .banner { margin-bottom: 6px; }
+.match .detail { margin-top: 4px; }
+.cand {
+  display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap;
+  padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; margin-top: 6px;
+}
+label.cand { cursor: pointer; }
+.cand.selected { border-color: var(--accent); background: #eef5fb; }
+.cand input[type="radio"] { margin: 2px 0 0; }
+.cand-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.cand-meta { font-size: 11px; color: var(--muted); }
+.cand .btn.small { width: auto; padding: 3px 8px; font-size: 11px; margin-top: 2px; }
+.conflict { margin-top: 6px; }
+.url { word-break: break-all; color: var(--ink); }
+.ok-text { color: var(--ok); }
+.search { margin-top: 8px; }
+.search-box { display: grid; gap: 6px; margin-top: 6px; }
+.search-box input { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; width: 100%; }
+.search-results { max-height: 220px; overflow-y: auto; }
